@@ -148,9 +148,6 @@ a:hover { text-decoration-thickness: 2px; }
   background: var(--cover-panel);
   font-variant-numeric: tabular-nums;
 }
-.coverage-label { color: var(--cover-muted); font-size: .875rem; }
-.coverage-value { grid-area: 2 / 1; }
-.coverage-chart { grid-area: 1 / 2 / span 2; }
 .coverage-value strong {
   margin-right: .25rem;
   color: var(--coverage);
@@ -648,12 +645,13 @@ html:has(.record-panel[open]) { overflow: hidden; }
   :root { color-scheme: light; }
   .skip-link, .record-panel { display: none !important; }
   .journal-cover, .coverage { background: white; color: black; padding-block: 1rem; }
-  .coverage-value strong, .coverage-label, .coverage-range, .cover-description { color: black; }
+  .coverage-value strong, .coverage-range, .cover-description { color: black; }
   :is(.food-ring, .tally, .category-rail, .phrase-track, .progress-bar) { print-color-adjust: exact; }
   .data-section { break-inside: avoid; }
 }
   </style>
   <link rel="stylesheet" href="relationships.css">
+  <link rel="stylesheet" href="story-timeline.css">
 </head>
 <body>
   <a class="skip-link" href="#ejder-veri">İçeriğe geç</a>
@@ -661,10 +659,9 @@ html:has(.record-panel[open]) { overflow: hidden; }
     <div class="journal-container cover-layout">
       <div>
         <h1 id="ejder-veri-baslik"><img class="cover-die" src="assets/d20-favicon.png" width="64" height="64" alt=""><span>Ejderin Hafızası</span></h1>
-        <p class="cover-description">Ejder Sofrası’nın 33 bölümünden sayılar, sahneler ve karakter bağları.</p>
+        <p class="cover-description">Ejder Sofrası’ndan sayılar, karakter bağları ve zaman çizelgesi.</p>
       </div>
-      <figure class="coverage" aria-label="Ana seri, 00–32. bölümler">
-        <figcaption class="coverage-label">Ana seri</figcaption>
+      <figure class="coverage" aria-label="00–32. bölümler">
         <p class="coverage-value"><strong>33</strong> bölüm</p>
         <div class="coverage-chart" aria-hidden="true">
           <div class="coverage-scale"></div>
@@ -846,6 +843,13 @@ html:has(.record-panel[open]) { overflow: hidden; }
     <button type="button" class="btn-record relationship-records-button" data-slot="button"
             id="relationship-open-records" data-record="relationship-list" data-record-title="Bağlantı kayıtları"
             aria-controls="kayit-paneli" aria-haspopup="dialog">Bağlantı kayıtları</button>
+  </section>
+
+  <section class="data-section" id="zaman-cizelgesi" aria-labelledby="story-timeline-title">
+    <h2 class="section-heading" id="story-timeline-title">Zaman çizelgesi</h2>
+    <p class="text-small text-muted" id="story-timeline-hint">Bölümdeki olayları ve YouTube zaman damgalarını görmek için bir başlık seç. Spoiler içerir.</p>
+    <div class="story-timeline" data-slot="card" aria-describedby="story-timeline-hint"></div>
+    <noscript><p>Zaman çizelgesini açmak için JavaScript’i etkinleştir.</p></noscript>
   </section>
 
   <section class="data-section" aria-labelledby="ejder-jokes">
@@ -2344,6 +2348,8 @@ html:has(.record-panel[open]) { overflow: hidden; }
   <script src="vendor/cytoscape/cytoscape.min.js" defer></script>
   <script src="relationships-data.js" defer></script>
   <script src="relationships.js" defer></script>
+  <script src="story-timeline-data.js" defer></script>
+  <script src="story-timeline.js" defer></script>
   <script>
     (() => {
       const archive = document.getElementById("record-archive");
