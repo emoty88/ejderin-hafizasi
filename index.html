@@ -641,6 +641,64 @@ html:has(.record-panel[open]) { overflow: hidden; }
   .jokes-grid .viz-stat-action { align-self: start; padding-inline: .75rem; }
   .tally { height: 1.2rem; margin-bottom: .75rem; }
 }
+.animal-index { margin-block-start: .65rem; }
+.animal-index details + details { border-block-start: 1px solid var(--border); }
+.animal-index summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto .6rem;
+  align-items: center;
+  gap: .75rem;
+  min-block-size: 3.25rem;
+  padding: .65rem clamp(.8rem, 2.4vw, 1.65rem);
+  border-radius: .45rem;
+  list-style: none;
+  cursor: pointer;
+  color: var(--chart-3);
+  font: 600 clamp(1.07rem, .95rem + .55vw, 1.34rem)/1.2 var(--font-display);
+}
+.animal-index summary::-webkit-details-marker { display: none; }
+.animal-index summary::after {
+  inline-size: .45rem;
+  block-size: .45rem;
+  border-inline-end: 2px solid;
+  border-block-end: 2px solid;
+  transform: rotate(45deg);
+  content: "";
+}
+.animal-index details[open] summary::after { transform: rotate(225deg); }
+.animal-count { color: var(--muted-foreground); font: 600 .8rem/1.2 system-ui, sans-serif; }
+.animal-list {
+  display: grid;
+  gap: .15rem .65rem;
+  margin: 0;
+  padding: 0 clamp(.55rem, 2vw, 1.25rem) .75rem;
+  list-style: none;
+}
+.animal-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) .6rem;
+  align-items: center;
+  gap: .1rem .65rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .32rem .55rem;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.animal-entry strong { font-size: .94rem; }
+.animal-entry span { color: var(--muted-foreground); font-size: .82rem; }
+.animal-entry::after {
+  grid-area: 1 / 2 / span 2;
+  color: var(--chart-3);
+  content: "›" / "";
+}
+.animal-index summary:hover, .animal-entry:hover { background: var(--muted); }
+@media (min-width: 42rem) {
+  .animal-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media print {
   :root { color-scheme: light; }
   .skip-link, .record-panel { display: none !important; }
@@ -845,6 +903,90 @@ html:has(.record-panel[open]) { overflow: hidden; }
             aria-controls="kayit-paneli" aria-haspopup="dialog">Bağlantı kayıtları</button>
   </section>
 
+  <section class="data-section" id="sofranin-hayvanlari" aria-labelledby="animal-title">
+    <h2 class="section-heading" id="animal-title">Sofranın Hayvanları</h2>
+    <p class="text-small text-muted">00–32. bölümlerden hayvan dostları, binekler, fantastik canlılar ve Rori’nin dönüşümleri. Bir kaydı seçip sahneye git. Spoiler içerir.</p>
+    <div class="animal-index" data-slot="card">
+      <details name="sofra-hayvanlari" open>
+        <summary><span>Hayvan dostları ve keşifçiler</span><span class="animal-count">7 kayıt</span></summary>
+        <ul class="animal-list" role="list">
+          <li><button type="button" class="animal-entry" data-record="animal-cemil" data-record-title="Cemil" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Cemil</strong><span>Papağan</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-ibo" data-record-title="İbrahim (İbo)" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>İbrahim (İbo)</strong><span>Küçük dinozor</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-duck-companion" data-record-title="Ördekül Deva" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Ördekül Deva</strong><span>Beyaz ördek</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-cip-cip" data-record-title="Cip Cip" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Cip Cip</strong><span>Çöl koşarı</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-quail" data-record-title="Bıldırcın" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Bıldırcın</strong><span>Ada keşifçisi</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-ali" data-record-title="Ali" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Ali</strong><span>Koç</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-aram" data-record-title="Aram Bey" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Aram Bey</strong><span>Beyaz goril</span></button></li>
+        </ul>
+      </details>
+      <details name="sofra-hayvanlari">
+        <summary><span>Yol boyunca görülen hayvanlar</span><span class="animal-count">17 kayıt</span></summary>
+        <ul class="animal-list" role="list">
+          <li><button type="button" class="animal-entry" data-record="animal-dairy-cattle" data-record-title="Süt tesisindeki sığırlar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Süt tesisindeki sığırlar</strong><span>Akmer ve Rori’nin geçmişi</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-ship-cat" data-record-title="Kara Pancar’ın kedisi" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kara Pancar’ın kedisi</strong><span>Gemide</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-gulls" data-record-title="Martılar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Martılar</strong><span>Ada kıyısı</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-island-birds" data-record-title="Renkli orman kuşları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Renkli orman kuşları</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-monkeys" data-record-title="Küçük maymunlar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Küçük maymunlar</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-rabbits" data-record-title="Tavşanlar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Tavşanlar</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-squirrels" data-record-title="Sincaplar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Sincaplar</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-forest-insects" data-record-title="İri orman böcekleri" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>İri orman böcekleri</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-crocodiles" data-record-title="Dere timsahları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Dere timsahları</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-temple-fish" data-record-title="Şifa Tapınağı’nın balıkları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Şifa Tapınağı’nın balıkları</strong><span>Tapınak yaylası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-canopy-raptor" data-record-title="Adadaki yırtıcı kuş" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Adadaki yırtıcı kuş</strong><span>Türü belirsiz</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-city-hawk" data-record-title="Cip Cip’in peşindeki şahin" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Cip Cip’in peşindeki şahin</strong><span>Yaz Helvası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-eagle-watch" data-record-title="Dağ kartalı" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Dağ kartalı</strong><span>Yaz Helvası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-soil-worms" data-record-title="Solucanlar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Solucanlar</strong><span>Yaz Helvası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-sand-mouse" data-record-title="Kumdan çıkan fare" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kumdan çıkan fare</strong><span>Çöl</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-aviary-parrots" data-record-title="Saray sergisindeki papağanlar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Saray sergisindeki papağanlar</strong><span>Yaz Helvası balosu</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-iguana" data-record-title="İguana" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>İguana</strong><span>Yaz Helvası balosu</span></button></li>
+        </ul>
+      </details>
+      <details name="sofra-hayvanlari">
+        <summary><span>Binekler ve çağrılan hayvanlar</span><span class="animal-count">6 kayıt</span></summary>
+        <ul class="animal-list" role="list">
+          <li><button type="button" class="animal-entry" data-record="animal-camels" data-record-title="Develer" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Develer</strong><span>Ordu ve kervansaray</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-war-bears" data-record-title="Savaş ayıları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Savaş ayıları</strong><span>Kavurhan’ın ordusu</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-horses" data-record-title="Kervansarayın atları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kervansarayın atları</strong><span>Kaçış hazırlığı</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-summoned-eagles" data-record-title="Çağrılan dev Fey kartalları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Çağrılan dev Fey kartalları</strong><span>Rori’nin çağrısı</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-mahmut-angut" data-record-title="Mahmut ve Angut" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Mahmut ve Angut</strong><span>İki dev Fey kartalı</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-red-mounts" data-record-title="Kızıl binicilerin kartalları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kızıl binicilerin kartalları</strong><span>Yaz Helvası çatışması</span></button></li>
+        </ul>
+      </details>
+      <details name="sofra-hayvanlari">
+        <summary><span>Adı belirsiz ve fantastik canlılar</span><span class="animal-count">8 kayıt</span></summary>
+        <ul class="animal-list" role="list">
+          <li><button type="button" class="animal-entry" data-record="animal-giant-crocodile" data-record-title="Dev timsah" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Dev timsah</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-armored-beasts" data-record-title="Gagalı zırhlı canlılar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Gagalı zırhlı canlılar</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-spined-lizards" data-record-title="Diken sırtlı kertenkele benzeri canlılar" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Diken sırtlı kertenkele benzeri canlılar</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-winged-island" data-record-title="Deri kanatlı ada canlıları" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Deri kanatlı ada canlıları</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-small-island-lizards" data-record-title="Küçük iki ayaklı kertenkeleler" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Küçük iki ayaklı kertenkeleler</strong><span>Gizemler Adası</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-angler" data-record-title="Kozmik fener balığı" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kozmik fener balığı</strong><span>Şifa Tapınağı</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-lemon-seeds" data-record-title="Kanatlı limon çekirdekleri" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kanatlı limon çekirdekleri</strong><span>Yaratılışın Kileri</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-wyvern" data-record-title="Wyvern" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Wyvern</strong><span>Yaz Helvası çatışması</span></button></li>
+        </ul>
+      </details>
+      <details name="sofra-hayvanlari">
+        <summary><span>Rori’nin hayvan biçimleri</span><span class="animal-count">14 kayıt</span></summary>
+        <ul class="animal-list" role="list">
+          <li><button type="button" class="animal-entry" data-record="animal-rat-form" data-record-title="Fare / sıçan" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Fare / sıçan</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-croc-form" data-record-title="Timsah" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Timsah</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-toad-form" data-record-title="Dev kara kurbağası" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Dev kara kurbağası</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-spider-form" data-record-title="Dev örümcek" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Dev örümcek</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-lizard-form" data-record-title="Dev kertenkele" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Dev kertenkele</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-tiger-form" data-record-title="Kaplan" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Kaplan</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-snake-form" data-record-title="Yılan" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Yılan</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-duck-form" data-record-title="Ördek / vapur ördeği" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Ördek / vapur ördeği</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-bear-form" data-record-title="Ayı" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Ayı</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-grasshopper-form" data-record-title="Çekirge" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Çekirge</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-horse-form" data-record-title="At / savaş atı" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>At / savaş atı</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-parrot-form" data-record-title="Papağan" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Papağan</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-gorilla-form" data-record-title="Goril" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Goril</strong><span>Wild Shape</span></button></li>
+          <li><button type="button" class="animal-entry" data-record="animal-infernal-tiger" data-record-title="Cehennem kaplanı" aria-controls="kayit-paneli" aria-haspopup="dialog"><strong>Cehennem kaplanı</strong><span>Kan ritüeli</span></button></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
   <section class="data-section" id="zaman-cizelgesi" aria-labelledby="story-timeline-title">
     <h2 class="section-heading" id="story-timeline-title">Zaman çizelgesi</h2>
     <p class="text-small text-muted" id="story-timeline-hint">Bölümdeki olayları ve YouTube zaman damgalarını görmek için bir başlık seç. Spoiler içerir.</p>
@@ -998,6 +1140,473 @@ html:has(.record-panel[open]) { overflow: hidden; }
     <div class="sheet-body" id="kayit-paneli-icerik"></div>
   </dialog>
   <div id="record-archive" hidden>
+    <div id="record-animal-cemil">
+      <p class="scope-note text-small">Papağan</p>
+      <p>Rori’nin adada tanıştığı konuşkan papağan. Şifa Tapınağı’nı havadan inceler ve Yaz Helvası’nda yeniden karşımıza çıkar.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=1333" target="_blank" rel="noopener noreferrer">Bölüm 04 · 22:13</a></li>
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=4257" target="_blank" rel="noopener noreferrer">Bölüm 05 · 1:10:57</a></li>
+        <li><a href="https://youtu.be/OK2ycKCOzjM?t=10638" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:57:18</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-ibo">
+      <p class="scope-note text-small">Küçük dinozor</p>
+      <p>Kalender, adadaki küçük kertenkele benzeri canlılardan birini yanına alır. Sonraki bölümün özetinde kompsognatus diye geçer. İbo kendisini soğukkanlı bir sürü hayvanı olarak tarif eder.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=5934" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:38:54</a></li>
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=24" target="_blank" rel="noopener noreferrer">Bölüm 05 · 00:24</a></li>
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=2941" target="_blank" rel="noopener noreferrer">Bölüm 05 · 49:01</a></li>
+        <li><a href="https://youtu.be/m3Gk9mqkFCo?t=5612" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:33:32</a></li>
+        <li><a href="https://youtu.be/OK2ycKCOzjM?t=10638" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:57:18</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-duck-companion">
+      <p class="scope-note text-small">Beyaz ördek</p>
+      <p>Rori, Yaz Helvası’ndaki bir gölette kendi ördek biçimine benzeyen beyaz bir ördek bulur ve ekmek vaadiyle onu yanında gelmeye razı eder. Halk onu Ördekül Deva olarak tanır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/m3Gk9mqkFCo?t=5800" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:36:40</a></li>
+        <li><a href="https://youtu.be/m3Gk9mqkFCo?t=5876" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:37:56</a></li>
+        <li><a href="https://youtu.be/yDyhmosOGOo?t=842" target="_blank" rel="noopener noreferrer">Bölüm 15 · 14:02</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-cip-cip">
+      <p class="scope-note text-small">Çöl koşarı</p>
+      <p>Rori kum renkli küçük kuşu besler ve işgal altındaki şehri keşfe yollar. Cip Cip bir şahinden saklanır. Daha sonra ekibe dönüp dönmediği bilinmiyor.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=5885" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:38:05</a></li>
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=6234" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:43:54</a></li>
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=6602" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:50:02</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-quail">
+      <p class="scope-note text-small">Ada keşifçisi</p>
+      <p>Rori’nin koluna konar ve dereyi araştırmak üzere uçar. Havada bir yırtıcı kuş onu kapar.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=1107" target="_blank" rel="noopener noreferrer">Bölüm 04 · 18:27</a></li>
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=1475" target="_blank" rel="noopener noreferrer">Bölüm 04 · 24:35</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-ali">
+      <p class="scope-note text-small">Koç</p>
+      <p>Muzaffer’in yanında tuttuğu ve hatırası olduğu için vermek istemediği koç.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=3068" target="_blank" rel="noopener noreferrer">Bölüm 05 · 51:08</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-aram">
+      <p class="scope-note text-small">Beyaz goril</p>
+      <p>Saray balosunda altın kafese kapatılan iri goril. Rori onunla konuşur ve boyunluğuna erişmeye çalışır. Altyazıda adı Aram Bey ve Harun Bey olarak geçer.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/OK2ycKCOzjM?t=10542" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:55:42</a></li>
+        <li><a href="https://youtu.be/_2FpfK_OK8c?t=4866" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:21:06</a></li>
+        <li><a href="https://youtu.be/_2FpfK_OK8c?t=4982" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:23:02</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-dairy-cattle">
+      <p class="scope-note text-small">Akmer ve Rori’nin geçmişi</p>
+      <p>Akmer ile Rori’nin tanışmasına uzanan geçmiş anlatısında, druidler süt tesisine inek biçiminde girerek içerideki hayvanları kurtarmaya çalışır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/fF3S2lYoZoA?t=991" target="_blank" rel="noopener noreferrer">Bölüm 00 · 16:31</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-ship-cat">
+      <p class="scope-note text-small">Gemide</p>
+      <p>Ambarda sıçan biçimindeki Rori’yi kovalar ve yakalar. Rori insan biçimine dönüp kediyi eline alır ve bırakır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/FOcrqNZczsQ?t=575" target="_blank" rel="noopener noreferrer">Bölüm 01 · 09:35</a></li>
+        <li><a href="https://youtu.be/FOcrqNZczsQ?t=2419" target="_blank" rel="noopener noreferrer">Bölüm 01 · 40:19</a></li>
+        <li><a href="https://youtu.be/FOcrqNZczsQ?t=2664" target="_blank" rel="noopener noreferrer">Bölüm 01 · 44:24</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-gulls">
+      <p class="scope-note text-small">Ada kıyısı</p>
+      <p>Kara Pancar karaya yaklaşırken martılar geminin çevresinde ve direkte asılı cesedin başında belirir.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/xBaIp051Sho?t=2225" target="_blank" rel="noopener noreferrer">Bölüm 03 · 37:05</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-island-birds">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Ekip ormana girince ağaçlardaki renkli kuşlar görülür. Türleri söylenmez.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/xBaIp051Sho?t=3031" target="_blank" rel="noopener noreferrer">Bölüm 03 · 50:31</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-monkeys">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Ada ormanında ekibin ilerlediği sırada küçük maymunlar görünür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/xBaIp051Sho?t=3031" target="_blank" rel="noopener noreferrer">Bölüm 03 · 50:31</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-rabbits">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Rori, adanın ormanında gürbüz tavşanlar görür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2089" target="_blank" rel="noopener noreferrer">Bölüm 04 · 34:49</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-squirrels">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Rori adanın ormanında daldan dala sıçrayan sincaplar görür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2089" target="_blank" rel="noopener noreferrer">Bölüm 04 · 34:49</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-forest-insects">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Adanın canlı bitki örtüsü arasında iri böcekler betimlenir. Türleri söylenmez.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2089" target="_blank" rel="noopener noreferrer">Bölüm 04 · 34:49</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-crocodiles">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Kütük gibi kamufle olan timsahlar sığ dereden geçen gruba saldırır. Daha iri timsah ayrı bir karşılaşmada öne çıkar.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/xBaIp051Sho?t=3224" target="_blank" rel="noopener noreferrer">Bölüm 03 · 53:44</a></li>
+        <li><a href="https://youtu.be/xBaIp051Sho?t=6371" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:46:11</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-temple-fish">
+      <p class="scope-note text-small">Tapınak yaylası</p>
+      <p>Dereye kan karışınca bazı balıklar kana yönelir, bazıları kaçar. Sonraki bölümün özeti, balıkların bir kısmının kanla örülmüş varlıklara dönüştüğünü anlatır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=6744" target="_blank" rel="noopener noreferrer">Bölüm 05 · 1:52:24</a></li>
+        <li><a href="https://youtu.be/PehA_a3bxcI?t=140" target="_blank" rel="noopener noreferrer">Bölüm 06 · 02:20</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-canopy-raptor">
+      <p class="scope-note text-small">Türü belirsiz</p>
+      <p>Bıldırcını havada kapar. Cemil geri gelirken benzer bir ses duyulur.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=1475" target="_blank" rel="noopener noreferrer">Bölüm 04 · 24:35</a></li>
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=4721" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:18:41</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-city-hawk">
+      <p class="scope-note text-small">Yaz Helvası</p>
+      <p>İşgal altındaki şehirde keşfe çıkan Cip Cip’i kovalar. Küçük kuş çatıdaki bir oyuğa sığınır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=6602" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:50:02</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-eagle-watch">
+      <p class="scope-note text-small">Yaz Helvası</p>
+      <p>Arifler’in bahçesinden yükseklerde bir dağ kartalı görülür. Miting hazırlığında Sancar yukarıdaki kartalı oğlunun kuşu olarak tarif eder. Daha önce okçunun yakınında görülen kuşun da aynı birey olduğu kesinleşmez.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/Z8Gh_yxUiSg?t=4054" target="_blank" rel="noopener noreferrer">Bölüm 11 · 1:07:34</a></li>
+        <li><a href="https://youtu.be/KPyRjxzUq7A?t=9957" target="_blank" rel="noopener noreferrer">Bölüm 16 · 2:45:57</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-soil-worms">
+      <p class="scope-note text-small">Yaz Helvası</p>
+      <p>Rori, Kavurhan’a karşı düşündükleri planı toprak ve solucanlarla oyun içinde canlandırır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/mUVn8bBfkbY?t=7651" target="_blank" rel="noopener noreferrer">Bölüm 18 · 2:07:31</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-sand-mouse">
+      <p class="scope-note text-small">Çöl</p>
+      <p>Rori’nin çağırdığı kartallardan biri kumdan bir fare çıkarıp yer.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/T7Qy_LDmNCg?t=5269" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:27:49</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-aviary-parrots">
+      <p class="scope-note text-small">Yaz Helvası balosu</p>
+      <p>Rori, sergide Cemil’e benzeyen renkli papağanlar görür. Cemil’i daha sonra ayrı bir kafeste tanır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/OK2ycKCOzjM?t=5803" target="_blank" rel="noopener noreferrer">Bölüm 29 · 1:36:43</a></li>
+        <li><a href="https://youtu.be/OK2ycKCOzjM?t=10638" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:57:18</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-iguana">
+      <p class="scope-note text-small">Yaz Helvası balosu</p>
+      <p>Balo alanının çevresindeki hayvan sergisinde iri bir iguana kafestedir.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/OK2ycKCOzjM?t=5803" target="_blank" rel="noopener noreferrer">Bölüm 29 · 1:36:43</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-camels">
+      <p class="scope-note text-small">Ordu ve kervansaray</p>
+      <p>Yaz Helvası önünde üçüncü orduda deve binicileri görülür. Kervansarayda da çöl yolculuğuna uygun develer vardır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/QYr8xdPXVjs?t=2292" target="_blank" rel="noopener noreferrer">Bölüm 17 · 38:12</a></li>
+        <li><a href="https://youtu.be/9TSpZMmZdPA?t=7095" target="_blank" rel="noopener noreferrer">Bölüm 22 · 1:58:15</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-war-bears">
+      <p class="scope-note text-small">Kavurhan’ın ordusu</p>
+      <p>Kavurhan büyük bir ayının, Kalender daha küçük bir ayının sırtında ilerler. İto daha sonra Kalender’in arkasına biner.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/T7Qy_LDmNCg?t=666" target="_blank" rel="noopener noreferrer">Bölüm 20 · 11:06</a></li>
+        <li><a href="https://youtu.be/T7Qy_LDmNCg?t=1317" target="_blank" rel="noopener noreferrer">Bölüm 20 · 21:57</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-horses">
+      <p class="scope-note text-small">Kaçış hazırlığı</p>
+      <p>İto kaçış için dört at ayırır. Ekip daha sonra Yaz Helvası’nda da sivillere bırakılabilecek atları konuşur.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/9TSpZMmZdPA?t=7016" target="_blank" rel="noopener noreferrer">Bölüm 22 · 1:56:56</a></li>
+        <li><a href="https://youtu.be/Eu8PWuid0JY?t=12769" target="_blank" rel="noopener noreferrer">Bölüm 32 · 3:32:49</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-summoned-eagles">
+      <p class="scope-note text-small">Rori’nin çağrısı</p>
+      <p>Rori’nin çağırdığı kartallar ekibi çölün üzerinden taşır. Vaha yolunda ve doğuya uçarken ayrı çağrılar görülür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/T7Qy_LDmNCg?t=5153" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:25:53</a></li>
+        <li><a href="https://youtu.be/kc6ZSV5cwiw?t=5980" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:39:40</a></li>
+        <li><a href="https://youtu.be/kc6ZSV5cwiw?t=6748" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:52:28</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-mahmut-angut">
+      <p class="scope-note text-small">İki dev Fey kartalı</p>
+      <p>Rori’nin Yaz Helvası’na dönüşte çağırdığı iki dev kartala ekip bu adları verir.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=4620" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:17:00</a></li>
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=4844" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:20:44</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-red-mounts">
+      <p class="scope-note text-small">Yaz Helvası çatışması</p>
+      <p>Kızıl taraftaki biniciler kartallarla yaklaşır. İto bir biniciyi vurunca öteki iki kartal da alçalır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=5550" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:32:30</a></li>
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=6595" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:49:55</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-giant-crocodile">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Sazlıkta gizlenen dev timsah Kalender’i yakalar. Rori normal timsah biçimine girerek mücadeleye katılır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/xBaIp051Sho?t=4066" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:07:46</a></li>
+        <li><a href="https://youtu.be/xBaIp051Sho?t=5002" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:23:22</a></li>
+        <li><a href="https://youtu.be/xBaIp051Sho?t=6371" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:46:11</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-armored-beasts">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Dere kenarında at boyunda bir iri canlı ve iki küçük benzeri ot yer ve su içer. Türleri ve birbirleriyle akrabalıkları belirsizdir.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2184" target="_blank" rel="noopener noreferrer">Bölüm 04 · 36:24</a></li>
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2616" target="_blank" rel="noopener noreferrer">Bölüm 04 · 43:36</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-spined-lizards">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Kemiksi sırtları ve ağır kuyrukları olan ikinci sürü dereye gelir. İri üyesi ekibin peşine düşer.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2664" target="_blank" rel="noopener noreferrer">Bölüm 04 · 44:24</a></li>
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=2873" target="_blank" rel="noopener noreferrer">Bölüm 04 · 47:53</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-winged-island">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Uzun başlı, deri kanatlı iri canlılar ekibin üzerinde uçar. Cemil’in sözünü ettiği yeşil kanatlı yırtıcılarla aynı tür oldukları bilinmiyor.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=1333" target="_blank" rel="noopener noreferrer">Bölüm 04 · 22:13</a></li>
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=5245" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:27:25</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-small-island-lizards">
+      <p class="scope-note text-small">Gizemler Adası</p>
+      <p>Küçük canlılar ekibe yaklaşır ve biri Kalender’in parmağını ısırır. Atılan eti takip ederler. İbo bu karşılaşmada ekibe katılır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/EhCOWauo4Ic?t=5934" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:38:54</a></li>
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=24" target="_blank" rel="noopener noreferrer">Bölüm 05 · 00:24</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-angler">
+      <p class="scope-note text-small">Şifa Tapınağı</p>
+      <p>Tacın bir yem olduğu ortaya çıkınca boşlukta devasa bir fener balığı belirir. Yaratık İto’yu yutar. Rori’nin hayvanlarla konuşma büyüsüne anlaşılır yanıt vermez.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/PehA_a3bxcI?t=7059" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:57:39</a></li>
+        <li><a href="https://youtu.be/PehA_a3bxcI?t=7643" target="_blank" rel="noopener noreferrer">Bölüm 06 · 2:07:23</a></li>
+        <li><a href="https://youtu.be/PehA_a3bxcI?t=7901" target="_blank" rel="noopener noreferrer">Bölüm 06 · 2:11:41</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-lemon-seeds">
+      <p class="scope-note text-small">Yaratılışın Kileri</p>
+      <p>İlk anda sineğe benzetilen sürünün kanatlı, bacaklı ve asit damlatan limon çekirdekleri olduğu anlaşılır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/BKwcWH9xoXo?t=8432" target="_blank" rel="noopener noreferrer">Bölüm 23 · 2:20:32</a></li>
+        <li><a href="https://youtu.be/BKwcWH9xoXo?t=9745" target="_blank" rel="noopener noreferrer">Bölüm 23 · 2:42:25</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-wyvern">
+      <p class="scope-note text-small">Yaz Helvası çatışması</p>
+      <p>Kırmızı, kanatlı ve mızrak kuyruklu yaratık Kalender’e saldırır ve Rori’yi havaya kaldırır. Kalender onu havadayken yere düşürür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=8217" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:16:57</a></li>
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=9714" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:41:54</a></li>
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=10574" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:56:14</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-rat-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Rori ambara girmek için sıçan biçimini kullanır. Saray balosunda küçük fare biçiminde İto’nun saçına tutunur.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/FOcrqNZczsQ?t=304" target="_blank" rel="noopener noreferrer">Bölüm 01 · 05:04</a></li>
+        <li><a href="https://youtu.be/_2FpfK_OK8c?t=167" target="_blank" rel="noopener noreferrer">Bölüm 30 · 02:47</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-croc-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Rori, adadaki dev rakibe karşı normal timsaha dönüşür. Daha sonra şehirden kaçarken deve planı da yine timsah biçimiyle sonuçlanır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/xBaIp051Sho?t=5002" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:23:22</a></li>
+        <li><a href="https://youtu.be/dm5Tht7edAI?t=5736" target="_blank" rel="noopener noreferrer">Bölüm 19 · 1:35:36</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-toad-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Tapınağın ateşli koridorunu sıçrayarak geçer ve İto’yu taşır. “Kurbaül Dehşet” adı, 31. bölümdeki çatışmada kullanılan kurbağa biçimi için de duyulur.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/bT67ldIGpT4?t=9287" target="_blank" rel="noopener noreferrer">Bölüm 05 · 2:34:47</a></li>
+        <li><a href="https://youtu.be/PehA_a3bxcI?t=1454" target="_blank" rel="noopener noreferrer">Bölüm 06 · 24:14</a></li>
+        <li><a href="https://youtu.be/G7jQhN14s4Y?t=7434" target="_blank" rel="noopener noreferrer">Bölüm 21 · 2:03:54</a></li>
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=4909" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:21:49</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-spider-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Şifa Tapınağı’nda duvarlara tırmanır. Yaratılışın Kileri’nde ağlarını kullanır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/PehA_a3bxcI?t=3802" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:03:22</a></li>
+        <li><a href="https://youtu.be/8O-tgsydDVU?t=3972" target="_blank" rel="noopener noreferrer">Bölüm 24 · 1:06:12</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-lizard-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Şifa Tapınağı’nda Köpo’yla çatışırken dev kertenkele biçimini alır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/Vilb78_FP-g?t=2829" target="_blank" rel="noopener noreferrer">Bölüm 07 · 47:09</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-tiger-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Yaz Helvası’ndaki pusuda yaralanınca kaplana dönüşür. Aynı biçim bir sonraki bölümün açılışına taşınır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/fNTrInKTCjk?t=7127" target="_blank" rel="noopener noreferrer">Bölüm 09 · 1:58:47</a></li>
+        <li><a href="https://youtu.be/RbQ8GMrovrE?t=792" target="_blank" rel="noopener noreferrer">Bölüm 10 · 13:12</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-snake-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>İto’nun odasına girmek için küçük yılan biçimini alır. Kervansarayda ayrı bir sahnede büyük zehirli yılan biçimini seçer.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/wre8CxopGgk?t=528" target="_blank" rel="noopener noreferrer">Bölüm 12 · 08:48</a></li>
+        <li><a href="https://youtu.be/mUVn8bBfkbY?t=9465" target="_blank" rel="noopener noreferrer">Bölüm 18 · 2:37:45</a></li>
+        <li><a href="https://youtu.be/G7jQhN14s4Y?t=5354" target="_blank" rel="noopener noreferrer">Bölüm 21 · 1:29:14</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-duck-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Yaz Helvası’nda halk Rori’nin ördek biçimini Ördekül Deva diye anar. Kervansaray kaçışında Rori vapur ördeği biçimini işaret vermek için kullanır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/wre8CxopGgk?t=8076" target="_blank" rel="noopener noreferrer">Bölüm 12 · 2:14:36</a></li>
+        <li><a href="https://youtu.be/qe1x4FviFPg?t=8810" target="_blank" rel="noopener noreferrer">Bölüm 13 · 2:26:50</a></li>
+        <li><a href="https://youtu.be/9TSpZMmZdPA?t=6143" target="_blank" rel="noopener noreferrer">Bölüm 22 · 1:42:23</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-bear-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Demirciye ölçü göstermek için ayıya dönüşür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/yDyhmosOGOo?t=3550" target="_blank" rel="noopener noreferrer">Bölüm 15 · 59:10</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-grasshopper-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Kervansaraydaki bardak oyununu izlemek için küçük bir çekirgeye dönüşür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/G7jQhN14s4Y?t=2129" target="_blank" rel="noopener noreferrer">Bölüm 21 · 35:29</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-horse-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Savaş alanından Akmer’i at biçiminde uzaklaştırır. Kervansaray kaçışında iri bir savaş atı biçimini alır.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/T7Qy_LDmNCg?t=666" target="_blank" rel="noopener noreferrer">Bölüm 20 · 11:06</a></li>
+        <li><a href="https://youtu.be/9TSpZMmZdPA?t=7751" target="_blank" rel="noopener noreferrer">Bölüm 22 · 2:09:11</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-parrot-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>İşgal altındaki şehre dönmeden önce papağan biçimini alır. Biçimiyle yürüdüğü belirtilir.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/3n6a4K0axHs?t=10506" target="_blank" rel="noopener noreferrer">Bölüm 27 · 2:55:06</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-gorilla-form">
+      <p class="scope-note text-small">Wild Shape</p>
+      <p>Akmer’i kurtarmaya çalışırken kafesteki gorile benzeyen daha küçük bir gorile dönüşür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/9ouYgXH-kms?t=7659" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:07:39</a></li>
+      </ul>
+    </div>
+
+    <div id="record-animal-infernal-tiger">
+      <p class="scope-note text-small">Kan ritüeli</p>
+      <p>Günlük dönüşüm hakları tükenmişken ejder kanıyla yaptığı ritüel sonucu ateşli bir cehennem kaplanına dönüşür.</p>
+      <ul class="source-list">
+        <li><a href="https://youtu.be/Eu8PWuid0JY?t=476" target="_blank" rel="noopener noreferrer">Bölüm 32 · 07:56</a></li>
+        <li><a href="https://youtu.be/Eu8PWuid0JY?t=708" target="_blank" rel="noopener noreferrer">Bölüm 32 · 11:48</a></li>
+      </ul>
+    </div>
+
     <div id="record-relationship-list">
       <div class="relationship-records-filter" id="relationship-records-filter" hidden>
         <p id="relationship-result-heading"></p>
