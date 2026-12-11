@@ -19,6 +19,7 @@
   }
 
   function createRecord({id, label, title, events, episode}) {
+    const timelineEpisode = episode ? `Bölüm ${episodeLabel(episode.number)}` : title;
     const record = element("div", "story-timeline-record");
     record.id = `record-story-${id}`;
     if (episode) {
@@ -43,6 +44,17 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.setAttribute("aria-label", `${cited?.title ?? event.title} · ${time}, YouTube’da aç`);
+        const videoLabel = cited ? `Bölüm ${episodeLabel(cited.number)}` : video;
+        const videoTimestamp = `${videoLabel} · ${source.label.split(" · ").at(-1)}`;
+        const trackTimestamp = event => {
+          if (event.type === "auxclick" && event.button !== 1) return;
+          window.gtag?.("event", "timeline_timestamp_click", {
+            timeline_episode: timelineEpisode,
+            video_timestamp: videoTimestamp,
+          });
+        };
+        link.addEventListener("click", trackTimestamp);
+        link.addEventListener("auxclick", trackTimestamp);
         sources.append(link);
       }
       row.append(
@@ -63,11 +75,12 @@
     button.setAttribute("aria-haspopup", "dialog");
     if (episode) {
       const number = episodeLabel(episode.number);
+      button.dataset.timelineEpisode = timelineEpisode;
       button.append(
         element("span", "story-timeline-number", number),
         element("span", "story-timeline-label", label),
       );
-      button.setAttribute("aria-label", `Bölüm ${number} · ${label}`);
+      button.setAttribute("aria-label", `${timelineEpisode} · ${label}`);
     } else {
       button.textContent = label;
     }

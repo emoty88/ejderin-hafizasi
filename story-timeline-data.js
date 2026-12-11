@@ -392,7 +392,7 @@ const ejderStoryTimeline = {
     },
     {
       "number": 8,
-      "videoId": "yDyhmosOGOo",
+      "videoId": "KPAVC5_R3ps",
       "title": "DnD: EJDER SOFRASI 08 - Helva, Mahdi ve Arifler",
       "leadEvent": 0,
       "events": [

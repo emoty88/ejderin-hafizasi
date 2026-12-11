@@ -2379,7 +2379,13 @@ html:has(.record-panel[open]) { overflow: hidden; }
         title.textContent = trigger.dataset.recordTitle;
         body.append(record);
         if (panel.open) back.focus();
-        else panel.showModal();
+        else {
+          panel.showModal();
+          const timelineEpisode = trigger.dataset.timelineEpisode;
+          if (timelineEpisode) {
+            window.gtag?.("event", "timeline_episode_open", {timeline_episode: timelineEpisode});
+          }
+        }
         body.scrollTop = 0;
       });
 
