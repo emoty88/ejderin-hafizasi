@@ -1,0 +1,2465 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Ejderin Hafızası</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/d20-favicon.png">
+  <style>
+:root {
+  color-scheme: light dark;
+  --background: #f3efe7;
+  --foreground: #1b2d38;
+  --card: #fdfaf4;
+  --muted: #e9e1d5;
+  --muted-foreground: #4b5861;
+  --border: #d5cabc;
+  --accent: #efe0bc;
+  --accent-foreground: #513917;
+  --ring: #235e79;
+  --cover: #173443;
+  --cover-panel: #244757;
+  --cover-border: #75919d;
+  --cover-text: #faf1df;
+  --cover-muted: #d6e2e6;
+  --coverage: #e5be72;
+  --chart-1: #235e79;
+  --chart-2: #a03650;
+  --chart-3: #855721;
+  --rose: #f4e6e7;
+  --font-display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --radius: 1.15rem;
+  --width: 70rem;
+  --safe-inline: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  font: 100%/1.5 system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --background: #151e26;
+    --foreground: #f2ece2;
+    --card: #23323d;
+    --muted: #334652;
+    --muted-foreground: #c5d0d6;
+    --border: #536471;
+    --accent: #50412d;
+    --accent-foreground: #f9e3b3;
+    --ring: #9ed9ef;
+    --cover: #112b39;
+    --chart-1: #88c7e2;
+    --chart-2: #f29aad;
+    --chart-3: #e2ba77;
+    --rose: #402b38;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, figure { margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: var(--chart-1); text-underline-offset: .19em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 1;
+  inset: .75rem auto auto .75rem;
+  padding: .55rem .85rem;
+  background: var(--card);
+}
+.journal-container {
+  --gutter: max(clamp(1rem, 4.5vw, 4rem), var(--safe-inline));
+  width: min(calc(100% - 2 * var(--gutter)), var(--width));
+  margin-inline: auto;
+}
+.journal-cover {
+  background: var(--cover);
+  color: var(--cover-text);
+  padding-block: clamp(.9rem, 2vw, 1.65rem);
+  padding-block-start: calc(clamp(.9rem, 2vw, 1.65rem) + env(safe-area-inset-top));
+  background-image: repeating-linear-gradient(120deg, transparent 0 30px, rgb(229 190 114 / .09) 30px 31px);
+  border-block-end: 4px solid var(--coverage);
+}
+.cover-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem clamp(1rem, 3vw, 2.5rem);
+}
+.journal-cover h1 {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .28em;
+  font: 400 clamp(1.65rem, 1.3rem + 1.6vw, 2.75rem)/1.12 var(--font-display);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.cover-die {
+  display: block;
+  width: clamp(1.25rem, .95rem + 1.2vw, 1.875rem);
+  height: auto;
+}
+.cover-description {
+  max-width: 32rem;
+  margin-top: .55rem;
+  color: var(--cover-muted);
+  font-size: .95rem;
+}
+.coverage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: .9rem;
+  max-width: 30rem;
+  padding: .55rem .75rem;
+  border: 1px solid var(--cover-border);
+  border-radius: var(--radius);
+  background: var(--cover-panel);
+  font-variant-numeric: tabular-nums;
+}
+.coverage-label { color: var(--cover-muted); font-size: .875rem; }
+.coverage-value { grid-area: 2 / 1; }
+.coverage-chart { grid-area: 1 / 2 / span 2; }
+.coverage-value strong {
+  margin-right: .25rem;
+  color: var(--coverage);
+  font-size: clamp(1.5rem, 1.25rem + .8vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -.06em;
+}
+.coverage-scale {
+  height: .6rem;
+  background-image: linear-gradient(to right, var(--coverage) 58%, transparent 58%);
+  background-size: calc(100% / 33) 100%;
+  background-repeat: round no-repeat;
+}
+.coverage-range {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .25rem;
+  color: var(--cover-muted);
+  font-size: .78rem;
+}
+.journal-layout {
+  padding-block: clamp(1.125rem, 2.5vw, 2rem) clamp(1.9rem, 4.5vw, 3.25rem);
+}
+.journal-footer {
+  padding-block: .75rem calc(.75rem + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: .875rem;
+  text-align: center;
+}
+.journal-footer-heart { color: var(--chart-2); }
+.data-section { scroll-margin-top: 1rem; }
+.data-section + .data-section {
+  margin-top: clamp(1.375rem, 3.3vw, 2.75rem);
+  padding-top: clamp(1.125rem, 2.25vw, 1.9rem);
+  border-top: 1px solid var(--border);
+}
+.section-heading {
+  margin-bottom: 1rem;
+  font: 400 clamp(1.45rem, 1.2rem + 1.1vw, 2.25rem)/1.15 var(--font-display);
+  letter-spacing: -.015em;
+  text-wrap: pretty;
+}
+.text-small { font-size: .875rem; }
+:is(.text-muted, .text-body-secondary, .scope-note, .food-count) { color: var(--muted-foreground); }
+.scope-note { margin-top: .8rem; }
+.section-heading + .text-muted { margin-top: -.55rem; margin-bottom: 1rem; }
+
+/* Static adaptations of shadcn/ui Card, Button, Toggle Group, Table and Sheet. */
+[data-slot="card"] {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+[data-slot="button"], .food-filters button, .sheet-close {
+  min-height: 2.75rem;
+  padding: .42rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 600;
+}
+[data-slot="button"]:hover, .food-filters button:hover, .sheet-close:hover {
+  background: var(--foreground);
+  color: var(--card);
+}
+.food-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(.6rem, 2vw, 1.2rem);
+}
+.food-overview { display: grid; align-content: start; gap: .7rem; padding: clamp(.8rem, 3vw, 1.45rem); }
+.food-filters { display: flex; flex-wrap: wrap; gap: .25rem; padding: .22rem; border-radius: .65rem; background: var(--muted); }
+.food-filters button { flex: 1 1 auto; padding-inline: .35rem; border-color: transparent; background: transparent; color: var(--foreground); }
+.food-filters button:hover { background: var(--accent); color: var(--accent-foreground); }
+.food-filters button[aria-pressed="true"] { background: var(--cover); color: var(--cover-text); }
+.food-wheel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: .65rem;
+  padding-block: .15rem;
+}
+.food-ring {
+  display: grid;
+  place-items: center;
+  width: min(100%, clamp(5.75rem, 27vw, 8rem));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--chart-1) 0 var(--story-share), var(--chart-2) var(--story-share) 100%);
+}
+.food-ring.is-empty { background: var(--muted); }
+.ring-number {
+  display: grid;
+  place-content: center;
+  width: 73%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card);
+  text-align: center;
+}
+.ring-number strong { font-size: clamp(1.65rem, 1.4rem + .65vw, 1.95rem); line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.ring-number span { color: var(--muted-foreground); font-size: .825rem; }
+.food-key { display: grid; gap: .35rem .85rem; font-size: .825rem; }
+.food-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.food-key i, .phrase-key span::before {
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: var(--chart-1);
+}
+.food-key span + span i { background: var(--chart-2); }
+.food-key b { font-variant-numeric: tabular-nums; }
+.food-count { padding-top: .65rem; border-top: 1px solid var(--border); }
+.category-grid {
+  display: grid;
+  align-content: center;
+  padding: .45rem clamp(.6rem, 2vw, 1.1rem);
+}
+.category-action[data-slot] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto .75rem;
+  grid-template-areas: "label count arrow" "bar bar bar";
+  align-items: center;
+  gap: .25rem .5rem;
+  min-height: 3.15rem;
+  padding: .45rem .25rem .55rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  text-align: start;
+}
+.category-action + .category-action { box-shadow: inset 0 1px var(--border); }
+.category-action[data-slot]:hover { background: var(--accent); color: var(--accent-foreground); }
+.category-label { grid-area: label; }
+.category-action::after {
+  grid-area: arrow;
+  justify-self: center;
+  width: .38rem;
+  height: .38rem;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+  content: "";
+}
+.category-rail {
+  grid-area: bar;
+  height: .5rem;
+  border-radius: .22rem;
+  background: linear-gradient(to right, var(--chart-1) var(--fill), var(--muted) var(--fill));
+}
+[data-food-category="food-review"] .category-rail {
+  background: repeating-linear-gradient(110deg, var(--chart-3) 0 2px, var(--muted) 2px 6px) left / var(--fill) 100% no-repeat var(--muted);
+}
+.category-scale { margin: .5rem .25rem 0; color: var(--muted-foreground); font-size: .78rem; }
+.category-count {
+  grid-area: count;
+  min-width: 2rem;
+  text-align: center;
+  padding: .12rem .4rem;
+  border-radius: .4rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.metric-grid { display: grid; grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr)); gap: .75rem; }
+.ability-grid { --columns: 2; }
+.metric-card, .trail { display: flex; flex-direction: column; padding: clamp(.9rem, 2.5vw, 1.5rem); }
+.metric-card h3, .trail h3 { font-size: clamp(1rem, .95rem + .25vw, 1.125rem); font-weight: 650; line-height: 1.3; }
+.metric-value { margin: .45rem 0 .85rem; color: var(--muted-foreground); }
+.metric-value strong {
+  display: block;
+  color: var(--foreground);
+  font-size: clamp(1.65rem, 1.4rem + 1.35vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+.viz-stat-action { margin-top: auto; align-self: start; }
+.character-card { padding: 0; overflow: hidden; }
+.portrait-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  background: var(--accent);
+  border-bottom: .3rem solid var(--character, var(--chart-1));
+}
+.character-card:nth-child(1) { --character: var(--chart-2); }
+.character-card:nth-child(2) { --character: #895c88; }
+.character-card:nth-child(3) { --character: var(--chart-1); }
+.character-card:nth-child(4) { --character: #448078; }
+.portrait-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 4%; }
+.character-data { flex: 1; display: flex; flex-direction: column; padding: clamp(.7rem, 2vw, 1.2rem); }
+.character-data .btn-record { width: 100%; padding-inline: .35rem; }
+.jokes-grid .metric-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: .6rem;
+  background: var(--rose);
+  border-top: .25rem solid var(--chart-2);
+}
+.jokes-grid h3 { grid-area: 1 / 1; }
+.jokes-grid .metric-value { margin-bottom: 0; }
+.jokes-grid .viz-stat-action { align-self: end; padding-inline: .5rem; }
+.tally {
+  grid-area: 1 / 2;
+  justify-self: end;
+  width: calc(var(--marks) * .55rem);
+  height: .85rem;
+  transform: skew(-15deg);
+  background: repeating-linear-gradient(to right, var(--chart-2) 0 .18rem, transparent .18rem .55rem);
+}
+.trail { border-top: .25rem solid var(--chart-1); }
+.trail ol { list-style: none; margin: 1.1rem 0 0; padding: 0; }
+.trail li { position: relative; }
+.trail li:not(:last-child)::after {
+  position: absolute;
+  inset: 2.1rem auto 0 1.02rem;
+  border-inline-start: 1px solid var(--chart-1);
+  content: "";
+}
+.trail a { display: grid; grid-template-columns: 2.1rem 1fr; gap: .6rem; align-items: start; min-height: 2.75rem; padding-bottom: .9rem; }
+.episode-node {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.phrase-key { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-bottom: .75rem; font-size: .825rem; }
+.phrase-key span { display: inline-flex; gap: .4rem; align-items: center; }
+.phrase-key span::before { content: ""; }
+.phrase-key span + span::before { background: var(--chart-3); }
+.phrase-chart { list-style: none; padding: 0; margin: 0; }
+.phrase-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label action" "chart chart" "counts counts";
+  align-items: center;
+  gap: .35rem .75rem;
+  padding: .65rem clamp(.8rem, 2.5vw, 1.2rem);
+}
+.phrase-row + .phrase-row { border-top: 1px solid var(--border); }
+.phrase-row h3 { grid-area: label; font-size: .95rem; font-weight: 600; line-height: 1.35; }
+.phrase-row .btn-record { grid-area: action; }
+.phrase-counts {
+  grid-area: counts;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .85rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .875rem;
+}
+.phrase-counts div { display: flex; gap: .3rem; }
+.phrase-counts dd {
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.phrase-track {
+  grid-area: chart;
+  height: .65rem;
+  border-radius: 1rem;
+  background:
+    linear-gradient(var(--chart-1), var(--chart-1)) left center / var(--attributed) 70% no-repeat,
+    linear-gradient(var(--chart-3), var(--chart-3)) left center / var(--total) 100% no-repeat var(--muted);
+}
+[data-design="dice"] .metric-card {
+  display: grid;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.7rem, 3vw, 1.8rem);
+  background: var(--cover);
+  color: var(--cover-text);
+}
+.die-data .metric-value, .die-data .metric-value strong { color: var(--cover-text); }
+.die-data .btn-record { background: var(--cover-panel); border-color: var(--cover-border); color: var(--cover-text); }
+.die-data .btn-record:hover { background: var(--cover-text); color: var(--cover); }
+.die-data .btn-record:focus-visible, .sheet-close:focus-visible { outline-color: var(--coverage); }
+.die-face {
+  display: block;
+  width: min(100%, 6.7rem);
+  height: auto;
+  margin-inline: auto;
+  filter: drop-shadow(0 .26rem .3rem rgb(0 0 0 / .32));
+}
+.dice-sources { display: grid; margin-top: .9rem; }
+.dice-sources a { font-weight: 650; }
+.damage-figure {
+  --damage-value-width: 2rem;
+  --damage-gap: .45rem;
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  border-top: .25rem solid var(--chart-1);
+}
+.damage-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-block: .6rem; font-size: .875rem; }
+.damage-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.damage-legend span::before {
+  content: "";
+  width: .75rem;
+  height: .55rem;
+  border-radius: .15rem;
+  background: var(--chart-1);
+}
+.damage-legend .damage-received::before { background: var(--chart-2); }
+.damage-axis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) 0;
+  margin-block-end: .25rem;
+  margin-inline-end: calc(var(--damage-value-width) + var(--damage-gap));
+  color: var(--muted-foreground);
+  font-size: .725rem;
+  font-variant-numeric: tabular-nums;
+}
+.damage-axis span { justify-self: start; }
+.damage-axis span:not(:first-child) { transform: translateX(-50%); }
+.damage-groups { list-style: none; padding: 0; margin: 0; }
+.damage-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .6rem;
+  padding-block: .75rem;
+  border-top: 1px solid var(--border);
+}
+.damage-group .btn-record { justify-self: start; }
+.damage-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--damage-value-width);
+  align-items: center;
+  gap: var(--damage-gap);
+  line-height: 1.3;
+}
+.damage-row + .damage-row { margin-top: .45rem; }
+.progress, .progress-bar { height: .8rem; border-radius: .2rem; }
+.progress { background: repeating-linear-gradient(to right, transparent 0 calc(20% - 1px), var(--border) calc(20% - 1px) 20%) var(--muted); }
+.progress-bar { background: var(--chart-1); }
+.damage-received .progress-bar { background: var(--chart-2); }
+.damage-value { text-align: end; font-size: .875rem; font-variant-numeric: tabular-nums; }
+
+html:has(.record-panel[open]) { overflow: hidden; }
+.record-panel {
+  --sheet-gutter: max(clamp(1rem, 4vw, 1.55rem), var(--safe-inline));
+  --sheet-offset: translateY(100%);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: min(85vh, 48rem);
+  height: min(85dvh, 48rem);
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--card);
+  color: var(--foreground);
+}
+.record-panel[open] { display: flex; flex-direction: column; }
+.record-panel::backdrop { background: rgb(15 28 39 / .65); }
+@media (prefers-reduced-motion: no-preference) {
+  .record-panel[open] {
+    transform: translate(0);
+    transition: transform 240ms cubic-bezier(.22, .75, .26, 1);
+  }
+  .record-panel[open]::backdrop { opacity: 1; transition: opacity 200ms ease-out; }
+  .record-panel[open][data-closing] {
+    transform: var(--sheet-offset);
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(.4, 0, .75, .4);
+  }
+  .record-panel[open][data-closing]::backdrop { opacity: 0; transition-duration: 150ms; }
+  @starting-style {
+    .record-panel[open] { transform: var(--sheet-offset); }
+    .record-panel[open]::backdrop { opacity: 0; }
+  }
+}
+.sheet-header {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+  padding: .75rem var(--sheet-gutter);
+  border-bottom: .25rem solid var(--coverage);
+  background: var(--cover);
+  color: var(--cover-text);
+}
+.sheet-header h2 { align-self: center; font-size: clamp(1.1rem, 1rem + .45vw, 1.4rem); line-height: 1.3; }
+.sheet-close { flex: none; min-width: 2.75rem; padding: 0; font-size: 1.4rem; line-height: 1; }
+.sheet-close:hover { background: var(--cover-text); color: var(--cover); }
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem var(--sheet-gutter) max(1rem, env(safe-area-inset-bottom));
+}
+.sheet-body .scope-note:first-child { margin: 0 0 .65rem; }
+.food-items, .source-list { list-style: none; padding: 0; margin: 0; }
+.source-list > li { padding-block: .55rem; }
+.source-list > li + li, .food-item + .food-item { border-top: 1px solid var(--border); }
+.food-item { padding-block: .75rem; }
+.food-item h3, .food-record h3 { margin-bottom: .3rem; font-size: 1.03rem; font-weight: 650; }
+.food-record-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .65rem; }
+.food-record p { margin-top: .22rem; }
+.sheet-body .source-list a {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-radius: .3rem;
+  padding-inline: .26rem;
+  box-decoration-break: clone;
+  font-variant-numeric: tabular-nums;
+}
+.food-stamp { white-space: nowrap; }
+@media (pointer: coarse) {
+  .sheet-body .source-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: .45rem;
+  }
+}
+@media (min-width: 42rem) {
+  .cover-layout { grid-template-columns: minmax(0, 1fr) clamp(13rem, 35vw, 18rem); }
+  .coverage { display: block; padding: .7rem .9rem; }
+  .coverage-value { margin-block: .12rem .45rem; }
+  .phrase-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "label counts action" "chart counts action";
+    column-gap: 1.15rem;
+  }
+  [data-design="dice"] .metric-grid { --columns: 2; }
+  [data-design="dice"] .metric-card { grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); }
+}
+@media (min-width: 48rem) {
+  .food-layout { grid-template-columns: minmax(16rem, 1.05fr) minmax(0, 2fr); }
+  .food-overview { gap: 1rem; }
+  .food-wheel { grid-template-columns: minmax(0, 1fr); padding-block: .2rem; }
+  .food-ring { width: min(100%, 10.75rem); }
+  .food-key { display: flex; flex-wrap: wrap; justify-content: center; }
+  .category-action[data-slot] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto .75rem;
+    grid-template-areas: "label bar count arrow";
+    gap: .55rem;
+    min-height: 2.85rem;
+    padding-block: .38rem;
+  }
+  .category-rail { height: .6rem; }
+  .character-data .btn-record { width: auto; padding-inline: .75rem; }
+  .die-face { width: min(100%, 10rem); }
+  .damage-figure {
+    --damage-name-width: 6.4rem;
+    --damage-value-width: 2.4rem;
+    --damage-gap: .6rem;
+  }
+  .damage-axis { margin-inline-start: calc(var(--damage-name-width) + var(--damage-gap)); }
+  .damage-group { grid-template-columns: var(--damage-name-width) minmax(0, 1fr); gap: var(--damage-gap); }
+  .record-panel {
+    --sheet-offset: translateX(100%);
+    inset: 0 0 0 auto;
+    width: min(100%, 35rem);
+    height: 100%;
+    border: 0;
+    border-inline-start: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .sheet-header { padding-block: max(1rem, env(safe-area-inset-top)) 1rem; }
+}
+@media (min-width: 56rem) {
+  .ability-grid { --columns: 4; }
+  .jokes-grid, .trail-grid { --columns: 3; }
+  .jokes-grid .metric-card { display: flex; }
+  .jokes-grid .metric-value { margin-bottom: .85rem; }
+  .jokes-grid .viz-stat-action { align-self: start; padding-inline: .75rem; }
+  .tally { height: 1.2rem; margin-bottom: .75rem; }
+}
+@media print {
+  :root { color-scheme: light; }
+  .skip-link, .record-panel { display: none !important; }
+  .journal-cover, .coverage { background: white; color: black; padding-block: 1rem; }
+  .coverage-value strong, .coverage-label, .coverage-range, .cover-description { color: black; }
+  :is(.food-ring, .tally, .category-rail, .phrase-track, .progress-bar) { print-color-adjust: exact; }
+  .data-section { break-inside: avoid; }
+}
+  </style>
+  <link rel="stylesheet" href="relationships.css">
+</head>
+<body>
+  <a class="skip-link" href="#ejder-veri">İçeriğe geç</a>
+  <header class="journal-cover">
+    <div class="journal-container cover-layout">
+      <div>
+        <h1 id="ejder-veri-baslik"><img class="cover-die" src="assets/d20-favicon.png" width="64" height="64" alt=""><span>Ejderin Hafızası</span></h1>
+        <p class="cover-description">Ejder Sofrası’nın 33 bölümünden sayılar, sahneler ve karakter bağları.</p>
+      </div>
+      <figure class="coverage" aria-label="Ana seri, 00–32. bölümler">
+        <figcaption class="coverage-label">Ana seri</figcaption>
+        <p class="coverage-value"><strong>33</strong> bölüm</p>
+        <div class="coverage-chart" aria-hidden="true">
+          <div class="coverage-scale"></div>
+          <div class="coverage-range"><span>Bölüm 00</span><span>Bölüm 32</span></div>
+        </div>
+      </figure>
+    </div>
+  </header>
+  <main id="ejder-veri" class="journal-container journal-layout" tabindex="-1" aria-labelledby="ejder-veri-baslik">
+  <section class="data-section" id="ejder-food" aria-labelledby="ejder-food-title">
+    <h2 class="section-heading" id="ejder-food-title">Sofrada yenilip içilenler</h2>
+    <div class="food-layout">
+      <div class="food-overview" data-slot="card">
+    <div class="food-filters" data-slot="toggle-group" role="group" aria-label="Yiyecek ve içecek filtresi">
+      <button type="button" data-slot="toggle-group-item" data-food-filter="all" aria-pressed="true" aria-controls="ejder-food-results">Tümü</button>
+      <button type="button" data-slot="toggle-group-item" data-food-filter="in_story" aria-pressed="false" aria-controls="ejder-food-results">Oyun içi</button>
+      <button type="button" data-slot="toggle-group-item" data-food-filter="at_table" aria-pressed="false" aria-controls="ejder-food-results">Masa başı</button>
+    </div>
+        <figure class="food-wheel" aria-label="Oyun içi ve masa başı yiyecek ve içecek kayıtları">
+          <div class="food-ring" style="--story-share: 92.30769%">
+            <div class="ring-number"><strong data-food-total>104</strong><span>kayıt</span></div>
+          </div>
+          <figcaption class="food-key">
+            <span><i></i> Oyun içi <b data-food-setting="in_story">96</b></span>
+            <span><i></i> Masa başı <b data-food-setting="at_table">8</b></span>
+          </figcaption>
+        </figure>
+    <p class="food-count text-small" id="ejder-food-count" role="status">63 çeşit · 104 kayıt · ayrıca 9 adı belirtilmemiş kayıt</p>
+      </div>
+      <div id="ejder-food-results" class="category-grid" data-slot="card">
+    <button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-named" data-record-title="Yiyecekler" data-food-category="food-named"><span class="category-label">Yiyecekler</span><span class="category-count" data-category-count>37</span><span class="category-rail" aria-hidden="true" style="--fill: 92.5%"></span></button>
+<button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-drinks" data-record-title="İçecekler" data-food-category="food-drinks"><span class="category-label">İçecekler</span><span class="category-count" data-category-count>15</span><span class="category-rail" aria-hidden="true" style="--fill: 37.5%"></span></button>
+<button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-magic" data-record-title="Büyülü yiyecek ve içecekler" data-food-category="food-magic"><span class="category-label">Büyülü yiyecek ve içecekler</span><span class="category-count" data-category-count>4</span><span class="category-rail" aria-hidden="true" style="--fill: 10.0%"></span></button>
+<button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-surprises" data-record-title="Sıra dışı lokmalar" data-food-category="food-surprises"><span class="category-label">Sıra dışı lokmalar</span><span class="category-count" data-category-count>6</span><span class="category-rail" aria-hidden="true" style="--fill: 15.0%"></span></button>
+<button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-meals" data-record-title="Adı bilinen öğünler" data-food-category="food-meals"><span class="category-label">Adı bilinen öğünler</span><span class="category-count" data-category-count>1</span><span class="category-rail" aria-hidden="true" style="--fill: 2.5%"></span></button>
+    <button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-unnamed" data-record-title="Adı geçmeyenler" data-food-category="food-unnamed"><span class="category-label">Adı geçmeyenler</span><span class="category-count" data-category-count>9</span><span class="category-rail" aria-hidden="true" style="--fill: 22.5%"></span></button>
+    <button type="button" class="category-action" data-slot="button" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="food-review" data-record-title="Yenip içildiği belirsiz" data-food-category="food-review"><span class="category-label">Yenip içildiği belirsiz</span><span class="category-count" data-category-count>27</span><span class="category-rail" aria-hidden="true" style="--fill: 67.5%"></span></button>
+        <p class="category-scale">Çubuk ölçeği · 0–40</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="data-section" aria-labelledby="ejder-hasar">
+    <h2 class="section-heading" id="ejder-hasar">Hasar defteri</h2>
+    <p class="text-small text-muted">Hasar toplamları 22 bölümdeki 108 kayda dayanıyor.</p>
+    <figure class="damage-figure" data-slot="card" id="ejder-hasar-grafigi" aria-labelledby="ejder-hasar-caption">
+      <figcaption class="text-small text-body-secondary" id="ejder-hasar-caption">Hasar puanı · 0–500</figcaption>
+      <div class="damage-legend" aria-hidden="true">
+        <span>Verilen</span>
+        <span class="damage-received">Alınan</span>
+      </div>
+      <div class="damage-axis" aria-hidden="true">
+        <span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span>
+      </div>
+      <ul class="damage-groups" role="list">
+        <li class="damage-group">
+          <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="damage-1" data-record-title="Kalender · Verilen 253 · Alınan 428" aria-label="Kalender’in hasar kayıtları">Kalender</button>
+          <div>
+            <div class="damage-row">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 50.6%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Verilen hasar: </span>253</span>
+            </div>
+            <div class="damage-row damage-received">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 85.6%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Alınan hasar: </span>428</span>
+            </div>
+          </div>
+        </li>
+        <li class="damage-group">
+          <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="damage-2" data-record-title="Akmer · Verilen 147 · Alınan 304" aria-label="Akmer’in hasar kayıtları">Akmer</button>
+          <div>
+            <div class="damage-row">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 29.4%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Verilen hasar: </span>147</span>
+            </div>
+            <div class="damage-row damage-received">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 60.8%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Alınan hasar: </span>304</span>
+            </div>
+          </div>
+        </li>
+        <li class="damage-group">
+          <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="damage-3" data-record-title="Rori · Verilen 130 · Alınan 261" aria-label="Rori’nin hasar kayıtları">Rori</button>
+          <div>
+            <div class="damage-row">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 26.0%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Verilen hasar: </span>130</span>
+            </div>
+            <div class="damage-row damage-received">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 52.2%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Alınan hasar: </span>261</span>
+            </div>
+          </div>
+        </li>
+        <li class="damage-group">
+          <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="damage-4" data-record-title="İto · Verilen 427 · Alınan 143" aria-label="İto’nun hasar kayıtları">İto</button>
+          <div>
+            <div class="damage-row">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 85.4%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Verilen hasar: </span>427</span>
+            </div>
+            <div class="damage-row damage-received">
+              <div class="progress" aria-hidden="true"><div class="progress-bar" style="width: 28.6%"></div></div>
+              <span class="damage-value"><span class="visually-hidden">Alınan hasar: </span>143</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </figure>
+    <p class="text-small scope-note">Hayvan biçiminde alınan hasar, düşme hasarı ve dost ateşi de kayıtlara dahil.</p>
+  </section>
+
+  <section class="data-section" aria-labelledby="ejder-ability">
+    <h2 class="section-heading" id="ejder-ability">D&amp;D yetenekleri</h2>
+    <div class="metric-grid ability-grid">
+<article class="metric-card character-card" data-slot="card">
+  <div class="portrait-frame"><img src="assets/akmer.webp" alt="" width="360" height="415" loading="lazy"></div>
+  <div class="character-data">
+  <h3>Akmer</h3>
+  <p class="metric-value"><strong>21+</strong> Rage</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-1" data-record-title="Akmer" aria-label="Akmer · Bölüm kayıtları">Bölüm kayıtları</button>
+  </div>
+</article>
+<article class="metric-card character-card" data-slot="card">
+  <div class="portrait-frame"><img src="assets/ito.webp" alt="" width="360" height="415" loading="lazy"></div>
+  <div class="character-data">
+  <h3>İto</h3>
+  <p class="metric-value"><strong>6+</strong> Sneak Attack</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-2" data-record-title="İto" aria-label="İto · Bölüm kayıtları">Bölüm kayıtları</button>
+  </div>
+</article>
+<article class="metric-card character-card" data-slot="card">
+  <div class="portrait-frame"><img src="assets/kalender.webp" alt="" width="360" height="415" loading="lazy"></div>
+  <div class="character-data">
+  <h3>Kalender</h3>
+  <p class="metric-value"><strong>11+</strong> Smite</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-3" data-record-title="Kalender" aria-label="Kalender · Bölüm kayıtları">Bölüm kayıtları</button>
+  </div>
+</article>
+<article class="metric-card character-card" data-slot="card">
+  <div class="portrait-frame"><img src="assets/rori.webp" alt="" width="360" height="415" loading="lazy"></div>
+  <div class="character-data">
+  <h3>Rori</h3>
+  <p class="metric-value"><strong>13+</strong> Wild Shape</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-4" data-record-title="Rori" aria-label="Rori · Bölüm kayıtları">Bölüm kayıtları</button>
+  </div>
+</article>
+    </div>
+  </section>
+
+  <section class="data-section" id="karakter-baglantilari" aria-labelledby="relationship-title">
+    <h2 class="section-heading" id="relationship-title">Karakter ilişkileri</h2>
+    <figure class="relationship-map" data-slot="card" aria-labelledby="relationship-title">
+      <div class="relationship-toolbar" role="group" aria-label="Harita görünümü">
+        <div class="relationship-zoom">
+          <button type="button" data-slot="button" id="relationship-zoom-out" aria-label="Uzaklaştır" disabled>−</button>
+          <button type="button" data-slot="button" id="relationship-zoom-in" aria-label="Yakınlaştır">+</button>
+          <button type="button" data-slot="button" id="relationship-fit">Sığdır</button>
+        </div>
+        <button type="button" data-slot="button" id="relationship-pan" aria-pressed="false">Haritayı gez</button>
+      </div>
+      <div class="relationship-stage" tabindex="-1" role="group"
+           aria-label="Karakter ilişkileri haritası" aria-describedby="relationship-hint">
+        <div id="relationship-canvas" aria-hidden="true"></div>
+        <div class="relationship-nodes"></div>
+      </div>
+      <figcaption class="relationship-caption">
+        <ul class="relationship-legend" role="list" aria-label="Bağlantı türleri">
+          <li data-kind="family">Aile</li>
+          <li data-kind="social">Sosyal bağ</li>
+          <li data-kind="authority">Görev ve yetki</li>
+          <li data-kind="faith">İnanç</li>
+          <li data-kind="magic">Büyülü bağ</li>
+          <li data-kind="claim">İddia</li>
+        </ul>
+        <p class="text-small text-muted" id="relationship-hint">Bağlarını görmek için bir karakter seç. Haritayı kaydırmak için “Haritayı gez” düğmesini aç.</p>
+      </figcaption>
+    </figure>
+    <button type="button" class="btn-record relationship-records-button" data-slot="button"
+            id="relationship-open-records" data-record="relationship-list" data-record-title="Bağlantı kayıtları"
+            aria-controls="kayit-paneli" aria-haspopup="dialog">Bağlantı kayıtları</button>
+  </section>
+
+  <section class="data-section" aria-labelledby="ejder-jokes">
+    <h2 class="section-heading" id="ejder-jokes">Sofranın unutulmaz anları</h2>
+    <div class="metric-grid jokes-grid">
+<article class="metric-card" data-slot="card">
+  <div class="tally" aria-hidden="true" style="--marks: 6"></div>
+  <h3>Kalender ve mor don</h3>
+  <p class="metric-value"><strong>6+</strong> soyunma sahnesi</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-5" data-record-title="Kalender ve mor don" aria-label="Kalender ve mor don · Bölüm kayıtları">Bölüm kayıtları</button>
+</article>
+        <article class="metric-card" data-slot="card">
+  <div class="tally" aria-hidden="true" style="--marks: 9"></div>
+  <h3>Kalender yine yerde</h3>
+  <p class="metric-value"><strong>9+</strong> bayılma veya 0 can</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-6" data-record-title="Kalender yine yerde" aria-label="Kalender yine yerde · Bölüm kayıtları">Bölüm kayıtları</button>
+</article>
+      <article class="metric-card" data-slot="card">
+  <div class="tally" aria-hidden="true" style="--marks: 4"></div>
+  <h3>Kilerdeki tehlike menüsü</h3>
+  <p class="metric-value"><strong>4</strong> yemek temalı tehdit</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-7" data-record-title="Kilerdeki tehlike menüsü" aria-label="Kilerdeki tehlike menüsü · Bölüm kayıtları">Bölüm kayıtları</button>
+</article>
+    </div>
+  </section>
+
+  <section class="data-section" aria-labelledby="ejder-phrases">
+    <h2 class="section-heading" id="ejder-phrases">Can Sungur’un sık kullandığı sözler</h2>
+    <p class="text-small text-muted">Can Sungur’a bağlamdan atfedilen kullanımlar, altyazıdaki tüm kullanımlarla karşılaştırıldı.</p>
+    <div class="phrase-key"><span>Can Sungur’a atfedilen</span><span>Altyazıdaki toplam</span></div>
+    <ul id="ejder-phrases-list" class="phrase-chart" data-slot="card" role="list">
+      <li class="phrase-row">
+        <h3>“Evet arkadaşlar”</h3>
+        <span class="phrase-track" aria-hidden="true" style="--attributed: 28.5714%; --total: 38.0952%"></span>
+        <dl class="phrase-counts">
+          <div><dt>Can</dt><dd>30</dd></div>
+          <div><dt>Altyazı</dt><dd>40</dd></div>
+        </dl>
+        <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="phrase-1" data-record-title="“Evet arkadaşlar”" aria-label="“Evet arkadaşlar” · Kayıtlar">Kayıtlar</button>
+      </li>
+      <li class="phrase-row">
+        <h3>“Evet sevgili arkadaşlar”</h3>
+        <span class="phrase-track" aria-hidden="true" style="--attributed: 88.5714%; --total: 100.0000%"></span>
+        <dl class="phrase-counts">
+          <div><dt>Can</dt><dd>93</dd></div>
+          <div><dt>Altyazı</dt><dd>105</dd></div>
+        </dl>
+        <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="phrase-2" data-record-title="“Evet sevgili arkadaşlar”" aria-label="“Evet sevgili arkadaşlar” · Kayıtlar">Kayıtlar</button>
+      </li>
+      <li class="phrase-row">
+        <h3>“Sevgili dostlar”</h3>
+        <span class="phrase-track" aria-hidden="true" style="--attributed: 20.9524%; --total: 23.8095%"></span>
+        <dl class="phrase-counts">
+          <div><dt>Can</dt><dd>22</dd></div>
+          <div><dt>Altyazı</dt><dd>25</dd></div>
+        </dl>
+        <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="phrase-3" data-record-title="“Sevgili dostlar”" aria-label="“Sevgili dostlar” · Kayıtlar">Kayıtlar</button>
+      </li>
+      <li class="phrase-row">
+        <h3>“Sahne sizde”</h3>
+        <span class="phrase-track" aria-hidden="true" style="--attributed: 19.0476%; --total: 19.0476%"></span>
+        <dl class="phrase-counts">
+          <div><dt>Can</dt><dd>20</dd></div>
+          <div><dt>Altyazı</dt><dd>20</dd></div>
+        </dl>
+        <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="phrase-4" data-record-title="“Sahne sizde”" aria-label="“Sahne sizde” · Kayıtlar">Kayıtlar</button>
+      </li>
+      <li class="phrase-row">
+        <h3>“Ejder Sofrası kaldığı yerden…”</h3>
+        <span class="phrase-track" aria-hidden="true" style="--attributed: 17.1429%; --total: 17.1429%"></span>
+        <dl class="phrase-counts">
+          <div><dt>Can</dt><dd>18</dd></div>
+          <div><dt>Altyazı</dt><dd>18</dd></div>
+        </dl>
+        <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="phrase-5" data-record-title="“Ejder Sofrası kaldığı yerden…”" aria-label="“Ejder Sofrası kaldığı yerden…” · Kayıtlar">Kayıtlar</button>
+      </li>
+      <li class="phrase-row">
+        <h3>“Şöyle oluyor”</h3>
+        <span class="phrase-track" aria-hidden="true" style="--attributed: 58.0952%; --total: 69.5238%"></span>
+        <dl class="phrase-counts">
+          <div><dt>Can</dt><dd>61</dd></div>
+          <div><dt>Altyazı</dt><dd>73</dd></div>
+        </dl>
+        <button type="button" data-slot="button" class="btn-record" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="phrase-6" data-record-title="“Şöyle oluyor”" aria-label="“Şöyle oluyor” · Kayıtlar">Kayıtlar</button>
+      </li>
+    </ul>
+  </section>
+
+  <section class="data-section" aria-labelledby="ejder-dice" data-design="dice">
+    <h2 class="section-heading" id="ejder-dice">Zarla gelen, kulede kalan</h2>
+    <div class="metric-grid">
+      <article class="metric-card" data-slot="card">
+  <img class="die-face" src="assets/d20-1.webp" width="512" height="512" alt="">
+  <div class="die-data">
+  <h3>Doğal 1</h3>
+  <p class="metric-value"><strong>8+</strong> sonuç</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-8" data-record-title="Doğal 1" aria-label="Doğal 1 · Bölüm kayıtları">Bölüm kayıtları</button>
+  </div>
+</article>
+<article class="metric-card" data-slot="card">
+  <img class="die-face" src="assets/d20-20.webp" width="512" height="512" alt="">
+  <div class="die-data">
+  <h3>Doğal 20</h3>
+  <p class="metric-value"><strong>12+</strong> sonuç</p>
+  <button type="button" data-slot="button" class="btn-record viz-stat-action" aria-controls="kayit-paneli" aria-haspopup="dialog" data-record="metric-9" data-record-title="Doğal 20" aria-label="Doğal 20 · Bölüm kayıtları">Bölüm kayıtları</button>
+  </div>
+</article>
+    </div>
+    <ul class="source-list dice-sources" role="list"><li><a href="https://youtu.be/Eu8PWuid0JY?t=8066" target="_blank" rel="noopener">32 · 2:14:26</a> · 1 + 1 · Avantajlı bir kontrolde iki zar da 1 geldi.</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=1276" target="_blank" rel="noopener">32 · 21:16</a> · Doğal 20 → 0 hasar · İto’nun oku taş golemden sekti.</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=8693" target="_blank" rel="noopener">31 · 2:24:53</a> · 7d6 iptal · Zar kulesi tıkanınca DM zehir hasarını uygulamadı.</li></ul>
+  </section>
+
+  <section class="data-section" aria-labelledby="ejder-story">
+    <h2 class="section-heading" id="ejder-story">Bölümden bölüme</h2>
+    <div class="metric-grid trail-grid">
+    <article class="trail" data-slot="card">
+      <h3>Hapşırıktan salata krizine</h3>
+      <ol><li><a href="https://youtu.be/wre8CxopGgk?t=1235" target="_blank" rel="noopener"><span class="episode-node">12</span><span class="visually-hidden"> · </span><span>İto’nun sırtındaki ağız hapşırır.</span></a></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=7916" target="_blank" rel="noopener"><span class="episode-node">18</span><span class="visually-hidden"> · </span><span>Kendine Yok Oluş der.</span></a></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=8391" target="_blank" rel="noopener"><span class="episode-node">24</span><span class="visually-hidden"> · </span><span>Yok Oluş salatayı yerken golemin canı yarıya iner.</span></a></li></ol>
+    </article>
+<article class="trail" data-slot="card">
+      <h3>1 canla geri dönüş</h3>
+      <ol><li><a href="https://youtu.be/KPAVC5_R3ps?t=8102" target="_blank" rel="noopener"><span class="episode-node">08</span><span class="visually-hidden"> · </span><span>Kalender yüzüğünü odada dener.</span></a></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5424" target="_blank" rel="noopener"><span class="episode-node">15</span><span class="visually-hidden"> · </span><span>Loncadaki patlamada yüzük yeniden devreye girer.</span></a></li></ol>
+    </article>
+<article class="trail" data-slot="card">
+      <h3>Örümceğe pembe toka</h3>
+      <ol><li><a href="https://youtu.be/BKwcWH9xoXo?t=1351" target="_blank" rel="noopener"><span class="episode-node">23</span><span class="visually-hidden"> · </span><span>Rori pembe toka dövmesini anlatır.</span></a></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=4053" target="_blank" rel="noopener"><span class="episode-node">24</span><span class="visually-hidden"> · </span><span>Toka dev örümceğin üstünde görünür.</span></a></li></ol>
+    </article>
+    </div>
+  </section>
+  </main>
+  <footer class="journal-container journal-footer">
+    <p lang="en">Made by <a href="https://caner.bio/">Caner</a> with love <span class="journal-footer-heart" aria-hidden="true">♡</span></p>
+  </footer>
+  <dialog class="record-panel" data-slot="sheet-content" id="kayit-paneli"
+          aria-labelledby="kayit-paneli-baslik">
+    <div class="sheet-header" data-slot="sheet-header">
+      <button class="sheet-back" type="button" hidden>Geri</button>
+      <h2 id="kayit-paneli-baslik" data-slot="sheet-title">Bölüm kayıtları</h2>
+      <button class="sheet-close" type="button" aria-label="Kapat" autofocus>×</button>
+    </div>
+    <div class="sheet-body" id="kayit-paneli-icerik"></div>
+  </dialog>
+  <div id="record-archive" hidden>
+    <div id="record-relationship-list">
+      <div class="relationship-records-filter" id="relationship-records-filter" hidden>
+        <p id="relationship-result-heading"></p>
+        <button type="button" data-slot="button" id="relationship-clear">Tüm bağlantılar</button>
+      </div>
+      <ul class="relationship-items" id="relationship-items" role="list"></ul>
+    </div>
+<div id="record-food-named">
+<ul class="food-items"><li class="food-item" data-food-item>
+    <h3>Bebe bisküvisi</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=3173" target="_blank" rel="noopener noreferrer">Bölüm 32 · 52:53</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Bir kız çocuğunun verdiği bisküviyi yer. İto 56:36’da aynı sahneyi görür.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=7458" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:04:18</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Çocuk iksir yerine bisküvi verir. DM bir can kazanıldığını söyler. Bu, 52:53’teki ilk sahneden ayrı.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=10273" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:51:13</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Fatih’ten kalan son bisküviyi ağzına atar ve bir can kazanır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Bisküvi</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/BKwcWH9xoXo?t=6039" target="_blank" rel="noopener noreferrer">Bölüm 23 · 1:40:39</a> <span class="text-small text-muted">Masa başı</span></div>
+    <p>Bir oyuncu “şu an bisküvi yiyorum” diyerek rol konuşmasını keser.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Ceviz</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=4838" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:20:38</a> <span class="text-small text-muted">Oyun içi · Cemil</span></div>
+    <p>Kahvaltıda ceviz, fındık, fıstık ve zeytin yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Cevizli atıştırmalık</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=2923" target="_blank" rel="noopener noreferrer">Bölüm 12 · 48:43</a> <span class="text-small text-muted">Masa başı</span></div>
+    <p>Bir katılımcının cevizli bir şey yediği söylenir. Ürünün adı duyulmaz.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Çekirdek</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=4799" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:19:59</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Rori bir çekirdeği kendisi çitler ve bir tanesini Cemil’e verir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=6142" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:42:22</a> <span class="text-small text-muted">Oyun içi · Cip Cip</span></div>
+    <p>Rori’nin çıkardığı çekirdekleri kuşun yediği duyulur.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Çemen</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/dm5Tht7edAI?t=7642" target="_blank" rel="noopener noreferrer">Bölüm 19 · 2:07:22</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Çadırda hazırlanan sofrada kutsal çemen diye anılan çemeni yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Çiğ pirinç</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/8O-tgsydDVU?t=12303" target="_blank" rel="noopener noreferrer">Bölüm 24 · 3:25:03</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Yemek hazırlanırken çiğ pirinç yediği anlatılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Fındık</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=4838" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:20:38</a> <span class="text-small text-muted">Oyun içi · Cemil</span></div>
+    <p>Kahvaltıda fındık yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Fıstık</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=4839" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:20:39</a> <span class="text-small text-muted">Oyun içi · Cemil</span></div>
+    <p>Kahvaltıda fıstık yer. Türü belirtilmez.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Gavurdağı salatası</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/8O-tgsydDVU?t=8361" target="_blank" rel="noopener noreferrer">Bölüm 24 · 2:19:21</a> <span class="text-small text-muted">Oyun içi · Yok Oluş</span></div>
+    <p>Salata goleminin içine girip onu yemeye başlar. Golemin canı geçici olarak yarıya iner.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Helva</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/KPAVC5_R3ps?t=2342" target="_blank" rel="noopener noreferrer">Bölüm 08 · 39:02</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Karda helva yedikleri anlatılır. Altyazıdan helvanın türü anlaşılamıyor.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/G7jQhN14s4Y?t=6180" target="_blank" rel="noopener noreferrer">Bölüm 21 · 1:43:00</a> <span class="text-small text-muted">Oyun içi · Odadaki kişiler</span></div>
+    <p>DM odadakilerin helva yediğini anlatır. Çeşidi belirtilmez.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Hurma</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=9155" target="_blank" rel="noopener noreferrer">Bölüm 09 · 2:32:35</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Bölüm sonunda, oyun yöneticisi o gün yedikleri hurmalardan şakayla söz eder.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kaburga</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fF3S2lYoZoA?t=2596" target="_blank" rel="noopener noreferrer">Bölüm 00 · 43:16</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Yemeği bitirmeden kalkarken kaburgaları ellerine alıp yemeye devam ederler.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kanepe</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/OK2ycKCOzjM?t=6218" target="_blank" rel="noopener noreferrer">Bölüm 29 · 1:43:38</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Baloda parmaklarının arasına dizdiği kanepeleri yer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=1005" target="_blank" rel="noopener noreferrer">Bölüm 30 · 16:45</a> <span class="text-small text-muted">Oyun içi · Kalender ve Akmer</span></div>
+    <p>Balo devam ederken kanepelerin yendiği ve yaz helvalarının tadıldığı anlatılır; 29. bölümün ziyafetiyle aynı mekândadır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kaşarlı ekmek</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=2258" target="_blank" rel="noopener noreferrer">Bölüm 03 · 37:38</a> <span class="text-small text-muted">Oyun içi · Kara Pancar tayfası</span></div>
+    <p>Tayfa büyük ekmek arasındaki ince kaşar dilimini kahvaltıda yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kavurma</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Z8Gh_yxUiSg?t=7470" target="_blank" rel="noopener noreferrer">Bölüm 11 · 2:04:30</a> <span class="text-small text-muted">Oyun içi · İbrahim (İbo)</span></div>
+    <p>İbo’nun bir tencere kavurma yediği söylenir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=4836" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:20:36</a> <span class="text-small text-muted">Oyun içi · İbrahim (İbo)</span></div>
+    <p>Bahçe kahvaltısında kavurma etlerine dalar.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kurabiye</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Vilb78_FP-g?t=6574" target="_blank" rel="noopener noreferrer">Bölüm 07 · 1:49:34</a> <span class="text-small text-muted">Oyun içi · Çocuk</span></div>
+    <p>Çocuk annesine bakarken kurabiye yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kuru fasulye</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/RbQ8GMrovrE?t=5608" target="_blank" rel="noopener noreferrer">Bölüm 10 · 1:33:28</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Bir karakter, yeşil sise açıklama uydururken önceki gece topluca kuru fasulye yediklerini söyler.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kuru yemiş</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=1364" target="_blank" rel="noopener noreferrer">Bölüm 04 · 22:44</a> <span class="text-small text-muted">Oyun içi · Cemil</span></div>
+    <p>Rori kuruyemişi uzatır. Cemil’in yediği anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=6111" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:41:51</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Kuruyemiş yediklerini söylerler. Rori, Goodberry yapmadığını da belirtir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Limon</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fF3S2lYoZoA?t=4664" target="_blank" rel="noopener noreferrer">Bölüm 00 · 1:17:44</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Limon şövalyesinin verdiği limonu yer ve kendine gelir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Limonlu hardal</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/BKwcWH9xoXo?t=8272" target="_blank" rel="noopener noreferrer">Bölüm 23 · 2:17:52</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Yerdeki sosun tadına bakılıp limonlu hardal olduğu söylenir. Sonradan ballı hardal diye de anılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Limonlu ton balıklı salata</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=1183" target="_blank" rel="noopener noreferrer">Bölüm 03 · 19:43</a> <span class="text-small text-muted">Oyun içi · Gemideki ekip</span></div>
+    <p>Akşam yemeğinde limonlu ton balığı servis edilir, topluca ton balıklı salata yedikleri anlatılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Milka çikolata</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=3911" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:05:11</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Şölende bir oyuncu özellikle Milka çikolatası yediğini söyler.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Pastırma</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/BKwcWH9xoXo?t=6975" target="_blank" rel="noopener noreferrer">Bölüm 23 · 1:56:15</a> <span class="text-small text-muted">Oyun içi · Yok Oluş</span></div>
+    <p>Bir ısırık ister, pastırma verilir. Ardından susar ve acıkınca geri geleceği söylenir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Pastırmalı ekmek</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/KPyRjxzUq7A?t=7776" target="_blank" rel="noopener noreferrer">Bölüm 16 · 2:09:36</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Kahvaltıda kendisine getirilen pastırmayı ekmekle yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Peynirli, salçalı yufka</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/bT67ldIGpT4?t=2988" target="_blank" rel="noopener noreferrer">Bölüm 05 · 49:48</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Bekçi kahvaltıya peynir ve yufka çıkarır, salça sürer. Ardından kahvaltı edilir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Reçelli ekmek</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=5047" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:24:07</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Kahvaltıda ekmeğini reçele bandırıp yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Soslu sosis</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/bT67ldIGpT4?t=2988" target="_blank" rel="noopener noreferrer">Bölüm 05 · 49:48</a> <span class="text-small text-muted">Oyun içi · İbrahim (İbo)</span></div>
+    <p>Soslu sosislerini kemirdiği anlatılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Suya bandırılmış ekmek</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/m3Gk9mqkFCo?t=5955" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:39:15</a> <span class="text-small text-muted">Oyun içi · Göletteki ördek</span></div>
+    <p>Rori ekmeği suya bandırır, ördek ekmeği yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Sütlaç</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/8O-tgsydDVU?t=11531" target="_blank" rel="noopener noreferrer">Bölüm 24 · 3:12:11</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Yetimhanede cuma günleri hangi tatlıyı yediklerini hatırlar. Bu, 25. bölümdeki tadımdan ayrı bir geçmiş anlatısıdır.</p>
+  </li>
+<li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=1549" target="_blank" rel="noopener noreferrer">Bölüm 25 · 25:49</a> <span class="text-small text-muted">Masa başı · Oyuncular</span></div>
+    <p>Hazırlanan sütlaçtan tadıldığı ve fırında kızartılmamış porsiyonun yendiği söylenir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=1805" target="_blank" rel="noopener noreferrer">Bölüm 25 · 30:05</a> <span class="text-small text-muted">Oyun içi · Ametist ve ekip</span></div>
+    <p>Ametist sütlacı soğurur, DM ekibin de yediğini belirtir. Yandaki sosların hangilerinin tüketildiği net değildir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Timsah eti</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=7550" target="_blank" rel="noopener noreferrer">Bölüm 03 · 2:05:50</a> <span class="text-small text-muted">Oyun içi · Bir tayfa</span></div>
+    <p>Denizci elinde timsahla gelir ve konuşurken yemeyi sürdürür.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=6045" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:40:45</a> <span class="text-small text-muted">Oyun içi · Küçük kertenkele benzeri yaratıklar</span></div>
+    <p>Yaratıklar Kalender’in attığı eti yer. Bir sonraki atılan parçanın timsah eti olduğu bağlamdan anlaşılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Üzüm</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/RNmLsNOVUks?t=6014" target="_blank" rel="noopener noreferrer">Bölüm 28 · 1:40:14</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Üzüm getiren satıcının üzümünden bir tane yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Yaratılışın ve kaosun nar ekşisi</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/8O-tgsydDVU?t=8230" target="_blank" rel="noopener noreferrer">Bölüm 24 · 2:17:10</a> <span class="text-small text-muted">Oyun içi · Yok Oluş</span></div>
+    <p>Üstlerine bulaşan nar ekşisini yalar ve adını söyler.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Yaz helvası</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=5113" target="_blank" rel="noopener noreferrer">Bölüm 09 · 1:25:13</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>DM grubu helva yerken anlatır ve yaz helvası adını verir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=1005" target="_blank" rel="noopener noreferrer">Bölüm 30 · 16:45</a> <span class="text-small text-muted">Oyun içi · Balodaki ekip üyeleri</span></div>
+    <p>Küçük yaz helvalarının tadına bakılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Yeşil fasulye</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=960" target="_blank" rel="noopener noreferrer">Bölüm 03 · 16:00</a> <span class="text-small text-muted">Oyun içi · Kara Pancar tayfası</span></div>
+    <p>Tayfanın akşam yemeğinde yeşil fasulye yediği belirtilir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Zeytin</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=4841" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:20:41</a> <span class="text-small text-muted">Oyun içi · Cemil</span></div>
+    <p>Kahvaltıda iki zeytin yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Züber atıştırmalığı</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=3888" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:04:48</a> <span class="text-small text-muted">Masa başı · Oyuncular</span></div>
+    <p>Oyuncular kayıtlarda sık sık Züber yendiğini belirtir. Ürün çeşidi duyulmaz.</p>
+  </li></ul>
+  </li></ul>
+</div>
+<div id="record-food-drinks">
+<ul class="food-items"><li class="food-item" data-food-item>
+    <h3>Çay</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=5358" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:29:18</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Kısa dinlenmede termostan çay içerler. 1:30:58’de aynı sahne yeniden anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=7114" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:58:34</a> <span class="text-small text-muted">Oyun içi · Çay içen adam</span></div>
+    <p>Ekip adama yaklaşırken onun çay içtiği anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/PehA_a3bxcI?t=5750" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:35:50</a> <span class="text-small text-muted">Oyun içi · Jifa</span></div>
+    <p>Jifa’nın çayı, uzun süre içtiğine dair masa şakasıyla anılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=2260" target="_blank" rel="noopener noreferrer">Bölüm 12 · 37:40</a> <span class="text-small text-muted">Oyun içi · Hoca</span></div>
+    <p>Hoca ekibi dinlerken çayını içer.</p>
+  </li>
+<li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/QYr8xdPXVjs?t=9543" target="_blank" rel="noopener noreferrer">Bölüm 17 · 2:39:03</a> <span class="text-small text-muted">Masa başı</span></div>
+    <p>Bir katılımcı çay içtiğini söyler, hemen ardından oyun anlatımı sürer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Gül yaprağı çayı</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/yDyhmosOGOo?t=185" target="_blank" rel="noopener noreferrer">Bölüm 15 · 03:05</a> <span class="text-small text-muted">Oyun içi · Rori ve Radam</span></div>
+    <p>Gül bahçesinde çay içerler. İlk çayın üst yapraktan yapıldığı, ikinci ikramın alt yapraktan olduğu söylenir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Ihlamur</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=767" target="_blank" rel="noopener noreferrer">Bölüm 09 · 12:47</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Bahçe daha önce ıhlamur içtikleri yer olarak tanımlanır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kahve</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Z8Gh_yxUiSg?t=7991" target="_blank" rel="noopener noreferrer">Bölüm 11 · 2:13:11</a> <span class="text-small text-muted">Oyun içi · Akmer ve Rori</span></div>
+    <p>Bahçede fal sohbetinden önce kahve içtikleri anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/QYr8xdPXVjs?t=1245" target="_blank" rel="noopener noreferrer">Bölüm 17 · 20:45</a> <span class="text-small text-muted">Masa başı</span></div>
+    <p>Kahve teklifine daha önce çok içtiğini söyleyen kişi masa sohbetinde duyulur.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/G4JhIDeKrcI?t=2808" target="_blank" rel="noopener noreferrer">Bölüm 26 · 46:48</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Sohbet eden iki kişinin yürürken karton bardaklardan kahve içtiği mizahi biçimde anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=5788" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:36:28</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Balodaki konuşmada kahve içtiklerini söylerler. Bunu şakayla söylerler. Kahvenin türü belirtilmez.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Monster enerji içeceği</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=3888" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:04:48</a> <span class="text-small text-muted">Masa başı · Oyuncular</span></div>
+    <p>Oyuncular kayıtlarda sık sık Monster içtiklerini söyler.</p>
+  </li>
+<li class="food-record" data-consumption="at_table">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Z8Gh_yxUiSg?t=1699" target="_blank" rel="noopener noreferrer">Bölüm 11 · 28:19</a> <span class="text-small text-muted">Masa başı</span></div>
+    <p>Bir katılımcının Monster içtiği masa konuşmasında söylenir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Oda sıcaklığında bira</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fF3S2lYoZoA?t=1844" target="_blank" rel="noopener noreferrer">Bölüm 00 · 30:44</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Bira sıcak gelir, masada tadına tepki verilir. Hancı oda sıcaklığında servis ettiklerini söyler.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Oralet</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=776" target="_blank" rel="noopener noreferrer">Bölüm 09 · 12:56</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Bahçe daha önce oralet içtikleri yer olarak da tanımlanır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Papatya çayı</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/yDyhmosOGOo?t=169" target="_blank" rel="noopener noreferrer">Bölüm 15 · 02:49</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Önceki bölümdeki ağırlanma anlatılırken papatya çayı içtiği belirtilir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Protein içeceği</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/8O-tgsydDVU?t=11094" target="_blank" rel="noopener noreferrer">Bölüm 24 · 3:04:54</a> <span class="text-small text-muted">Oyun içi · Akmer</span></div>
+    <p>Akmer’in karakter geçmişi konuşulurken protein içeceği tükettiği söylenir. İçeceğin türü veya markası duyulmaz.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Su</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=2253" target="_blank" rel="noopener noreferrer">Bölüm 04 · 37:33</a> <span class="text-small text-muted">Oyun içi · Bilinmeyen iri hayvanlar</span></div>
+    <p>Ormanda üç hayvan sudan içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=2809" target="_blank" rel="noopener noreferrer">Bölüm 04 · 46:49</a> <span class="text-small text-muted">Oyun içi · Dere kenarındaki hayvanlar</span></div>
+    <p>Diğer grubun içinden bir hayvan sudan içer ve seslenir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/bT67ldIGpT4?t=6176" target="_blank" rel="noopener noreferrer">Bölüm 05 · 1:42:56</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Mağaradaki dere suyu içilir ve tadından söz edilir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/T7Qy_LDmNCg?t=4334" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:12:14</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Rori’nin Create Water ile doldurduğu sudan içilir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/T7Qy_LDmNCg?t=5054" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:24:14</a> <span class="text-small text-muted">Oyun içi · Rori dışındaki ekip</span></div>
+    <p>Rori kartalları çağırırken ötekiler onun hazırladığı suyu içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=7158" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:59:18</a> <span class="text-small text-muted">Oyun içi · Akmer</span></div>
+    <p>Vahadaki sudan içer, yorgunluğu azalır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Süt</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=4524" target="_blank" rel="noopener noreferrer">Bölüm 09 · 1:15:24</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Süt ve helva konuşulurken sahneye inekle helva gelir, hemen ardından içildiği söylenir. Süt adı önceki cümlelerden anlaşılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Şalgam / pancar suyu</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/FOcrqNZczsQ?t=943" target="_blank" rel="noopener noreferrer">Bölüm 01 · 15:43</a> <span class="text-small text-muted">Oyun içi · Adnan</span></div>
+    <p>Kaptan kupasından içer. 17:02’de aynı içecek pancar suyu diye anılır. İki ad da aynı içecek kaydına ait.</p>
+  </li><li class="food-record" data-related-source="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/FOcrqNZczsQ?t=1022" target="_blank" rel="noopener noreferrer">Bölüm 01 · 17:02</a> <span class="text-small text-muted">Oyun içi · Aynı olaya ek kaynak</span></div>
+    <p>Kupadaki içecek bu kez pancar suyu diye anılır. 15:43’teki sahneyle aynı kupadan söz edilir.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Şarap</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/OK2ycKCOzjM?t=7691" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:08:11</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Balo konuğu gergin biçimde içtiğini söyler. Kırmızı şarap daha önce istenir, o isteğin sahibiyle içenin aynı kişi olduğu kesin değil.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=1005" target="_blank" rel="noopener noreferrer">Bölüm 30 · 16:45</a> <span class="text-small text-muted">Oyun içi · Kalender ve Akmer</span></div>
+    <p>Baloda kanepeyle birlikte şarap içtikleri anlatılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Türk kahvesi / Telve’nin kahvesi</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=7723" target="_blank" rel="noopener noreferrer">Bölüm 12 · 2:08:43</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Falı için getirilen Türk kahvesini içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=1805" target="_blank" rel="noopener noreferrer">Bölüm 25 · 30:05</a> <span class="text-small text-muted">Oyun içi · Ametist</span></div>
+    <p>Sütlaç ve Telve’nin kahvesini parçacıklara ayırarak soğurur.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=2888" target="_blank" rel="noopener noreferrer">Bölüm 25 · 48:08</a> <span class="text-small text-muted">Oyun içi · Ametist</span></div>
+    <p>Görüşme sürerken kahvesini içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=5145" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:25:45</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Grubun telveli kahve içtiği anlatılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Viski</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=6127" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:42:07</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Viski uzatılır, yudumlar sesle canlandırılır ve şişenin tamamını içmemesi söylenir.</p>
+  </li></ul>
+  </li></ul>
+</div>
+<div id="record-food-magic">
+<ul class="food-items"><li class="food-item" data-food-item>
+    <h3>Ağaç özü</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/bT67ldIGpT4?t=7417" target="_blank" rel="noopener noreferrer">Bölüm 05 · 2:03:37</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Ağaç özsuyunu içer. Sonraki sahnelerde saçı ve tırnakları hızlı uzar.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/RNmLsNOVUks?t=8661" target="_blank" rel="noopener noreferrer">Bölüm 28 · 2:24:21</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Rori’nin getirdiği ve ağaç şurubu dediği özden fazla içer. 29. bölüm bunu özetler.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Azize’nin Gözyaşları Kadehi’ndeki su</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Z8Gh_yxUiSg?t=8703" target="_blank" rel="noopener noreferrer">Bölüm 11 · 2:25:03</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Sohbette kadehten beraber içtikleri anılır. Katılan herkesin kim olduğu net değildir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/qe1x4FviFPg?t=1891" target="_blank" rel="noopener noreferrer">Bölüm 13 · 31:31</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Bir kişiye kadehten şifalı sıvı içirilir. Rori’nin ördek salyası açıklaması blöftür.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/yDyhmosOGOo?t=6791" target="_blank" rel="noopener noreferrer">Bölüm 15 · 1:53:11</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Kadehten içer ve kadehi yalar.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/yDyhmosOGOo?t=6808" target="_blank" rel="noopener noreferrer">Bölüm 15 · 1:53:28</a> <span class="text-small text-muted">Oyun içi · Subira</span></div>
+    <p>Kadehten içer, küçük yanıkları kapanır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Büyülü yemiş (Goodberry)</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/T7Qy_LDmNCg?t=5054" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:24:14</a> <span class="text-small text-muted">Oyun içi · Rori dışındaki ekip</span></div>
+    <p>Rori, 1:12:30’da Goodberry yapar. Kartal çağırdığı sırada grubun bu yemişleri yediği anlatılır.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Şifa iksiri</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=8341" target="_blank" rel="noopener noreferrer">Bölüm 09 · 2:19:01</a> <span class="text-small text-muted">Oyun içi · Kör dövüşçü</span></div>
+    <p>Sahne yeniden çözüldükten sonra savaşçının iksiri içtiği anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/9ouYgXH-kms?t=1056" target="_blank" rel="noopener noreferrer">Bölüm 31 · 17:36</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Subira’nın önceki bölümde verdiği iksirin canına katkısı anılır. Bu, aynı iksire yapılan bir gönderme.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/9ouYgXH-kms?t=6130" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:42:10</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Sivillere yardım etmeye koşarken iksir içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/9ouYgXH-kms?t=9109" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:31:49</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Wyvern’le dövüşürken yeni bir iksir içer. Masada iki iksirden söz edilse de sahne tek kayıt olarak sayılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/9ouYgXH-kms?t=10915" target="_blank" rel="noopener noreferrer">Bölüm 31 · 3:01:55</a> <span class="text-small text-muted">Oyun içi · İto</span></div>
+    <p>Ölüm kurtarışlarından sonra iksir içip canını artırır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=476" target="_blank" rel="noopener noreferrer">Bölüm 32 · 07:56</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Kalender’in Rori’ye kendi iksirini içirdiği açılışta anlatılır.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=1940" target="_blank" rel="noopener noreferrer">Bölüm 32 · 32:20</a> <span class="text-small text-muted">Oyun içi · Akmer</span></div>
+    <p>Kalender, yerdeki Akmer’e onun üzerindeki şifa iksirini içirir.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=2038" target="_blank" rel="noopener noreferrer">Bölüm 32 · 33:58</a> <span class="text-small text-muted">Oyun içi · Akmer</span></div>
+    <p>Kendine geldikten sonra Akmer ikinci bir iksir içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=6468" target="_blank" rel="noopener noreferrer">Bölüm 32 · 1:47:48</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Rori’yi kaldırmaya çalışmadan önce kendi iksirini içer.</p>
+  </li>
+<li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=7538" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:05:38</a> <span class="text-small text-muted">Oyun içi · Kalender</span></div>
+    <p>Yeniden iksir içtiği söylenir. Ardından Gümüş Ejderha ile ilişkilendirdiği bir görü başlar.</p>
+  </li></ul>
+  </li></ul>
+</div>
+<div id="record-food-surprises">
+<ul class="food-items"><li class="food-item" data-food-item>
+    <h3>Çiğ un</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/RNmLsNOVUks?t=5789" target="_blank" rel="noopener noreferrer">Bölüm 28 · 1:36:29</a> <span class="text-small text-muted">Oyun içi</span></div>
+    <p>Fırına un götüren arabanın yükünden bir parmak alır ve tadına bakar.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kanatlı limon çekirdekleri</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/BKwcWH9xoXo?t=8852" target="_blank" rel="noopener noreferrer">Bölüm 23 · 2:27:32</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Dev kurbağa biçiminde asit damlatan limon çekirdeği yaratıklarının bir kısmını yutar.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Kızıl ejder kanıyla karışmış toprak</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=626" target="_blank" rel="noopener noreferrer">Bölüm 32 · 10:26</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Kızıl ejder kanını toprağa karıştırır ve Veganata’ya bağlılık ritüelinde yer.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Solucan</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/mUVn8bBfkbY?t=8483" target="_blank" rel="noopener noreferrer">Bölüm 18 · 2:21:23</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Mareşal, Kavurhan planı masada canlandırılırken Rori’nin solucan yediğini söyler. Oyun ekibi bunun planı görselleştirmek için kullanıldığını açıklar.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Thorn Whip sarmaşığı</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/BKwcWH9xoXo?t=5671" target="_blank" rel="noopener noreferrer">Bölüm 23 · 1:34:31</a> <span class="text-small text-muted">Oyun içi · Yok Oluş</span></div>
+    <p>Rori’nin İto’yu durdurmak için attığı sarmaşığı yutar.</p>
+  </li></ul>
+  </li>
+<li class="food-item" data-food-item>
+    <h3>Toprak</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/EhCOWauo4Ic?t=7609" target="_blank" rel="noopener noreferrer">Bölüm 04 · 2:06:49</a> <span class="text-small text-muted">Oyun içi · Rori</span></div>
+    <p>Toprakla uğraşırken toprak yediği masa konuşmasında anlatılır.</p>
+  </li><li class="food-record" data-related-source="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=5477" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:31:17</a> <span class="text-small text-muted">Oyun içi · Aynı olaya ek kaynak</span></div>
+    <p>Sonraki bir konuşmada aynı alışkanlıktan söz edilir. Bu gönderme sayıya eklenmez.</p>
+  </li></ul>
+  </li></ul>
+</div>
+<div id="record-food-meals">
+<ul class="food-items"><li class="food-item" data-food-item>
+    <h3>Ametist şöleni</h3>
+    <ul class="source-list"><li class="food-record" data-consumption="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=3911" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:05:11</a> <span class="text-small text-muted">Oyun içi · Ekip</span></div>
+    <p>Çantadan çıkan yiyecek ve içeceklerden yiyip içerler. Hangi markaları tükettikleri tek tek belli değil.</p>
+  </li></ul>
+  </li></ul>
+</div>
+<div id="record-food-unnamed">
+<ul class="source-list food-detail-list"><li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/FOcrqNZczsQ?t=415" target="_blank" rel="noopener noreferrer">Bölüm 01 · 06:55</a> <span class="text-small text-muted">Oyun içi · Sarhoş denizci · İçecek</span></div>
+    <p>Gemide bir şey içtiği anlatılır. İçeceğin adı belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/bT67ldIGpT4?t=633" target="_blank" rel="noopener noreferrer">Bölüm 05 · 10:33</a> <span class="text-small text-muted">Oyun içi · Ekip · Öğün</span></div>
+    <p>Ateşin başında yemek yedikleri söylenir. İçeriği belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/KPAVC5_R3ps?t=6810" target="_blank" rel="noopener noreferrer">Bölüm 08 · 1:53:30</a> <span class="text-small text-muted">Oyun içi · İçecek</span></div>
+    <p>Bir şey içtiklerini söylerler. İçeceğin türü belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fNTrInKTCjk?t=1078" target="_blank" rel="noopener noreferrer">Bölüm 09 · 17:58</a> <span class="text-small text-muted">Oyun içi · Ekip · Öğün</span></div>
+    <p>Kahvaltı ettiklerini söylerler. Ne yedikleri belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/wre8CxopGgk?t=4842" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:20:42</a> <span class="text-small text-muted">Oyun içi · Ekip · Öğün</span></div>
+    <p>DM bahçede kahvaltı ettiklerini onaylar. Cemil ve İbo’nun tek tek sayılan yiyecekleri ayrıca kayıtlı.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/KPyRjxzUq7A?t=2137" target="_blank" rel="noopener noreferrer">Bölüm 16 · 35:37</a> <span class="text-small text-muted">Oyun içi · Çocuklar · Öğün</span></div>
+    <p>Eğlence sırasında çocuklar yemek yer. Ne yedikleri belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/KPyRjxzUq7A?t=5445" target="_blank" rel="noopener noreferrer">Bölüm 16 · 1:30:45</a> <span class="text-small text-muted">Oyun içi · Ekip · Öğün</span></div>
+    <p>Bir katılımcı kahvaltı ettiklerini söyler. Ne yedikleri belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/T7Qy_LDmNCg?t=4366" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:12:46</a> <span class="text-small text-muted">Oyun içi · Öğün</span></div>
+    <p>Kampta bir şeyler yiyip içtiğini söyler. Ne yiyip içtiği belirtilmez.</p>
+  </li>
+<li class="food-record" data-unnamed="in_story">
+    <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/T7Qy_LDmNCg?t=6934" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:55:34</a> <span class="text-small text-muted">Oyun içi · Gölgede oturan insanlar · Öğün</span></div>
+    <p>Uzaktan bir şeyler yiyip içtikleri anlatılır. Ne yiyip içtikleri belli değil.</p>
+  </li></ul>
+</div>
+<div id="record-food-review">
+<ul class="source-list food-detail-list"><li class="food-record">
+      <h3>Açık ayran</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fF3S2lYoZoA?t=1796" target="_blank" rel="noopener noreferrer">Bölüm 00 · 29:56</a> <span class="text-small text-muted">İkram edildi</span></div>
+      <p>Açık ayran sipariş edilir ve masaya gelir. İçildiği altyazıdan anlaşılmıyor.</p>
+    </li>
+<li class="food-record">
+      <h3>Bozuk süt ve alkollü revani</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/fF3S2lYoZoA?t=3172" target="_blank" rel="noopener noreferrer">Bölüm 00 · 52:52</a> <span class="text-small text-muted">Masa şakası</span></div>
+      <p>Oyun yöneticisi, bozuk sütü ve alkollü revaniyi gece hayatına örnek verir.</p>
+    </li>
+<li class="food-record">
+      <h3>Çay</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/pe2xG7jzZwI?t=6266" target="_blank" rel="noopener noreferrer">Bölüm 02 · 1:44:26</a> <span class="text-small text-muted">Soru olarak geçti</span></div>
+      <p>“Çay mı içiyorsunuz?” denir; bu geçişte kimin içtiği duyulmaz.</p>
+    </li>
+<li class="food-record">
+      <h3>Çay</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/xBaIp051Sho?t=1821" target="_blank" rel="noopener noreferrer">Bölüm 03 · 30:21</a> <span class="text-small text-muted">Teklif edildi</span></div>
+      <p>Kalender İto’ya çay ikram eder, ardından İto uyur. İçtiği açıkça söylenmez.</p>
+    </li>
+<li class="food-record">
+      <h3>Çay (Cemil)</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/bT67ldIGpT4?t=3022" target="_blank" rel="noopener noreferrer">Bölüm 05 · 50:22</a> <span class="text-small text-muted">İçildiği belirsiz</span></div>
+      <p>Cemil burnunu çaya sokar. İçtiği söylenmez.</p>
+    </li>
+<li class="food-record">
+      <h3>Radam’ın çayı</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/KPAVC5_R3ps?t=6019" target="_blank" rel="noopener noreferrer">Bölüm 08 · 1:40:19</a> <span class="text-small text-muted">Teklif edildi</span></div>
+      <p>Radam çay içip sohbet etmeyi önerir. Çayın içilip içilmediği belli değil.</p>
+    </li>
+<li class="food-record">
+      <h3>Naneli çay</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/qe1x4FviFPg?t=1440" target="_blank" rel="noopener noreferrer">Bölüm 13 · 24:00</a> <span class="text-small text-muted">İkram edildi</span></div>
+      <p>Komutan naneli çay ister, subay da çayı getirir. Çayı kimin içtiği belirtilmez.</p>
+    </li>
+<li class="food-record">
+      <h3>Sütlü Telvelin kahvesi</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/m3Gk9mqkFCo?t=7456" target="_blank" rel="noopener noreferrer">Bölüm 14 · 2:04:16</a> <span class="text-small text-muted">Sipariş edildi</span></div>
+      <p>Kahveciyle sütlü kahve hazırlamaktan söz edilir. Kahvenin içildiği belirtilmez.</p>
+    </li>
+<li class="food-record">
+      <h3>Diken çayı</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/yDyhmosOGOo?t=202" target="_blank" rel="noopener noreferrer">Bölüm 15 · 03:22</a> <span class="text-small text-muted">Teklif edildi</span></div>
+      <p>Radam başka bir gün ikram edeceğini söyler.</p>
+    </li>
+<li class="food-record">
+      <h3>Görünmezlik iksiri</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/mUVn8bBfkbY?t=1910" target="_blank" rel="noopener noreferrer">Bölüm 18 · 31:50</a> <span class="text-small text-muted">Kural konuşması</span></div>
+      <p>İksir içilirse ne olacağı anlatılır.</p>
+    </li>
+<li class="food-record">
+      <h3>Parmak</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/mUVn8bBfkbY?t=8481" target="_blank" rel="noopener noreferrer">Bölüm 18 · 2:21:21</a> <span class="text-small text-muted">Çelişkili anlatım</span></div>
+      <p>Mareşal önce yediğini, sonra kopardığını söyler. Aynı iki söz ayrı tüketim olarak sayılmadı.</p>
+    </li>
+<li class="food-record">
+      <h3>Peynir ekmek</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/dm5Tht7edAI?t=7636" target="_blank" rel="noopener noreferrer">Bölüm 19 · 2:07:16</a> <span class="text-small text-muted">Sipariş edildi</span></div>
+      <p>Çadırda istenir. Ardından açıkça yerken gördüğümüz şey çemendir.</p>
+    </li>
+<li class="food-record">
+      <h3>Çikolata sosu, ceviz ve fındık kırıntısı</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=1565" target="_blank" rel="noopener noreferrer">Bölüm 25 · 26:05</a> <span class="text-small text-muted">İkram edildi</span></div>
+      <p>Sütlaçla seçenek olarak hazırlanır. Tadımda hangi porsiyona ne eklendiği duyulmaz.</p>
+    </li>
+<li class="food-record">
+      <h3>Kolonya</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/kc6ZSV5cwiw?t=6111" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:41:51</a> <span class="text-small text-muted">Adı geçti</span></div>
+      <p>Viski uzatılırken ayrıca “kolonya vardı” denir. Yudumlar viski bağlamında.</p>
+    </li>
+<li class="food-record">
+      <h3>Muzlu yulaf</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/G4JhIDeKrcI?t=1548" target="_blank" rel="noopener noreferrer">Bölüm 26 · 25:48</a> <span class="text-small text-muted">Ortam belirsiz</span></div>
+      <p>Bir oyuncu yediğini söyler. Konuşma, kayıt masasında mı yoksa daha önce mi yendiğini göstermiyor.</p>
+    </li>
+<li class="food-record">
+      <h3>Gemideki tutsağa su</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/G4JhIDeKrcI?t=6584" target="_blank" rel="noopener noreferrer">Bölüm 26 · 1:49:44</a> <span class="text-small text-muted">Altyazıyla doğrulanamadı</span></div>
+      <p>Bölüm dizininde tutsağın su içtiği yazıyor. Altyazıda yüz örtüsünün açıldığı belirtiliyor, ancak su içtiği kesinleşmiyor.</p>
+    </li>
+<li class="food-record">
+      <h3>MrBeast çikolatası, Ülker ve Prime</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=3816" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:03:36</a> <span class="text-small text-muted">Sahnede görüldü</span></div>
+      <p>Çantadan çıkarlar. Yendiği adıyla belirtilen marka Milka.</p>
+    </li>
+<li class="food-record">
+      <h3>Matcha KitKat</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=3911" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:05:11</a> <span class="text-small text-muted">Sahnede görüldü</span></div>
+      <p>Matcha KitKat’tan söz edilir. Kimin yediği belirtilmez.</p>
+    </li>
+<li class="food-record">
+      <h3>Soslu but ve puding</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=3944" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:05:44</a> <span class="text-small text-muted">Niyet belirtildi</span></div>
+      <p>Bir katılımcı ikisini gösterip midede birleşeceklerini söyler. İkisinin de tadına bakılıp bakılmadığı belli değil.</p>
+    </li>
+<li class="food-record">
+      <h3>“Silikon çayı”</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=5839" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:37:19</a> <span class="text-small text-muted">Altyazı belirsiz</span></div>
+      <p>Uçma büyüsü tartışılırken bu ifade altyazıda yer alır. İçecek adı veya eylem güvenilir değil.</p>
+    </li>
+<li class="food-record">
+      <h3>Cip Cip’e su</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/3n6a4K0axHs?t=6157" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:42:37</a> <span class="text-small text-muted">Teklif edildi</span></div>
+      <p>Kuş çekirdek yer. Avuca konan suyla banyo yapması konuşulur, su içmesi açık değil.</p>
+    </li>
+<li class="food-record">
+      <h3>Kırmızı şarap</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/OK2ycKCOzjM?t=6376" target="_blank" rel="noopener noreferrer">Bölüm 29 · 1:46:16</a> <span class="text-small text-muted">Sipariş edildi</span></div>
+      <p>Kırmızı şarap isteği açık. Aynı kişinin daha sonra içtiği şarabın rengi kesin değil.</p>
+    </li>
+<li class="food-record">
+      <h3>Aram Bey’in muz, kavun ve şeftalisi</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=4901" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:21:41</a> <span class="text-small text-muted">Tercih belirtildi</span></div>
+      <p>Aram Bey sevdiği meyveleri söyler. Rori muz bulacağını söyler; burada servis veya yeme yok.</p>
+    </li>
+<li class="food-record">
+      <h3>Kutsal çemenli pastırma</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=5284" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:28:04</a> <span class="text-small text-muted">İkram edildi</span></div>
+      <p>Savaş ganimeti olarak kesilip ikram edilir. Kalender lokmasını yer ama lokmanın bu pastırmadan olduğu söylenmez.</p>
+    </li>
+<li class="food-record">
+      <h3>Rakı</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/_2FpfK_OK8c?t=6213" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:43:33</a> <span class="text-small text-muted">Şaka veya anı</span></div>
+      <p>Kervansaray ve Subira muhabbetindeki “rakıya düştük” sözü sahnede içilen ayrı bir rakıyı doğrulamıyor.</p>
+    </li>
+<li class="food-record">
+      <h3>“Rokat” (muhtemelen roka)</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/9ouYgXH-kms?t=4811" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:20:11</a> <span class="text-small text-muted">Altyazı belirsiz</span></div>
+      <p>Bir katılımcı o sırada bir şey yediğini söyler. Altyazı yiyeceğin adını “Rokat” diye verir.</p>
+    </li>
+<li class="food-record">
+      <h3>Çocukların gofreti</h3>
+      <div class="food-record-meta"><a class="food-stamp" href="https://youtu.be/Eu8PWuid0JY?t=6614" target="_blank" rel="noopener noreferrer">Bölüm 32 · 1:50:14</a> <span class="text-small text-muted">Altyazı belirsiz</span></div>
+      <p>Çocukların bir şey yediği söylenir, ardından “gofret” duyulur. İlk bisküvi sahnesinden ayrı bir ürün olduğu kesin değil.</p>
+    </li></ul>
+</div>
+<div id="record-phrase-1">
+<ul class="source-list"><li><a href="https://youtu.be/FOcrqNZczsQ?t=4771" target="_blank" rel="noopener noreferrer">Bölüm 01 · 1:19:31</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=6013" target="_blank" rel="noopener noreferrer">Bölüm 02 · 1:40:13</a> <span class="text-small text-muted">Oyuncu repliği</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=1500" target="_blank" rel="noopener noreferrer">Bölüm 03 · 25:00</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=1725" target="_blank" rel="noopener noreferrer">Bölüm 03 · 28:45</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=3841" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:04:01</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=3903" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:05:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=4860" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:21:00</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=1285" target="_blank" rel="noopener noreferrer">Bölüm 04 · 21:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=2533" target="_blank" rel="noopener noreferrer">Bölüm 05 · 42:13</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=3625" target="_blank" rel="noopener noreferrer">Bölüm 05 · 1:00:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=846" target="_blank" rel="noopener noreferrer">Bölüm 06 · 14:06</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=9" target="_blank" rel="noopener noreferrer">Bölüm 07 · 00:09</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=9" target="_blank" rel="noopener noreferrer">Bölüm 07 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen · aynı altyazıda 2. söyleyiş</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=1757" target="_blank" rel="noopener noreferrer">Bölüm 07 · 29:17</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=6380" target="_blank" rel="noopener noreferrer">Bölüm 07 · 1:46:20</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/KPAVC5_R3ps?t=7576" target="_blank" rel="noopener noreferrer">Bölüm 08 · 2:06:16</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/KPAVC5_R3ps?t=8203" target="_blank" rel="noopener noreferrer">Bölüm 08 · 2:16:43</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/KPAVC5_R3ps?t=8279" target="_blank" rel="noopener noreferrer">Bölüm 08 · 2:17:59</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=4666" target="_blank" rel="noopener noreferrer">Bölüm 09 · 1:17:46</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=4406" target="_blank" rel="noopener noreferrer">Bölüm 11 · 1:13:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=5398" target="_blank" rel="noopener noreferrer">Bölüm 11 · 1:29:58</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=4241" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:10:41</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=5718" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:35:18</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=6191" target="_blank" rel="noopener noreferrer">Bölüm 12 · 1:43:11</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=10716" target="_blank" rel="noopener noreferrer">Bölüm 12 · 2:58:36</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=10" target="_blank" rel="noopener noreferrer">Bölüm 13 · 00:10</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=7713" target="_blank" rel="noopener noreferrer">Bölüm 13 · 2:08:33</a> <span class="text-small text-muted">Oyuncu repliği</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=4164" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:09:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=728" target="_blank" rel="noopener noreferrer">Bölüm 15 · 12:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=4404" target="_blank" rel="noopener noreferrer">Bölüm 17 · 1:13:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=6082" target="_blank" rel="noopener noreferrer">Bölüm 18 · 1:41:22</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=3368" target="_blank" rel="noopener noreferrer">Bölüm 24 · 56:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=10548" target="_blank" rel="noopener noreferrer">Bölüm 24 · 2:55:48</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=227" target="_blank" rel="noopener noreferrer">Bölüm 27 · 03:47</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=244" target="_blank" rel="noopener noreferrer">Bölüm 27 · 04:04</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=275" target="_blank" rel="noopener noreferrer">Bölüm 27 · 04:35</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=3998" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:06:38</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=12100" target="_blank" rel="noopener noreferrer">Bölüm 27 · 3:21:40</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8179" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:16:19</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=11065" target="_blank" rel="noopener noreferrer">Bölüm 32 · 3:04:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li></ul>
+</div>
+<div id="record-phrase-2">
+<ul class="source-list"><li><a href="https://youtu.be/fF3S2lYoZoA?t=7645" target="_blank" rel="noopener noreferrer">Bölüm 00 · 2:07:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/FOcrqNZczsQ?t=0" target="_blank" rel="noopener noreferrer">Bölüm 01 · 00:00</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/FOcrqNZczsQ?t=7097" target="_blank" rel="noopener noreferrer">Bölüm 01 · 1:58:17</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/FOcrqNZczsQ?t=7130" target="_blank" rel="noopener noreferrer">Bölüm 01 · 1:58:50</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=456" target="_blank" rel="noopener noreferrer">Bölüm 02 · 07:36</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=6860" target="_blank" rel="noopener noreferrer">Bölüm 02 · 1:54:20</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=39" target="_blank" rel="noopener noreferrer">Bölüm 03 · 00:39</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=56" target="_blank" rel="noopener noreferrer">Bölüm 03 · 00:56</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=4844" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:20:44</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=8755" target="_blank" rel="noopener noreferrer">Bölüm 03 · 2:25:55</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=9" target="_blank" rel="noopener noreferrer">Bölüm 04 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=42" target="_blank" rel="noopener noreferrer">Bölüm 04 · 00:42</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=201" target="_blank" rel="noopener noreferrer">Bölüm 04 · 03:21</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=266" target="_blank" rel="noopener noreferrer">Bölüm 04 · 04:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=3626" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:00:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=3834" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:03:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=9" target="_blank" rel="noopener noreferrer">Bölüm 05 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=9318" target="_blank" rel="noopener noreferrer">Bölüm 05 · 2:35:18</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/KPAVC5_R3ps?t=8289" target="_blank" rel="noopener noreferrer">Bölüm 08 · 2:18:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=124" target="_blank" rel="noopener noreferrer">Bölüm 09 · 02:04</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=25" target="_blank" rel="noopener noreferrer">Bölüm 10 · 00:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=4950" target="_blank" rel="noopener noreferrer">Bölüm 10 · 1:22:30</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=9068" target="_blank" rel="noopener noreferrer">Bölüm 10 · 2:31:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=4280" target="_blank" rel="noopener noreferrer">Bölüm 11 · 1:11:20</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=8830" target="_blank" rel="noopener noreferrer">Bölüm 11 · 2:27:10</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=28" target="_blank" rel="noopener noreferrer">Bölüm 12 · 00:28</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=3223" target="_blank" rel="noopener noreferrer">Bölüm 12 · 53:43</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=3362" target="_blank" rel="noopener noreferrer">Bölüm 12 · 56:02</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=4100" target="_blank" rel="noopener noreferrer">Bölüm 13 · 1:08:20</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=9668" target="_blank" rel="noopener noreferrer">Bölüm 13 · 2:41:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=198" target="_blank" rel="noopener noreferrer">Bölüm 14 · 03:18</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=4151" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:09:11</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=4291" target="_blank" rel="noopener noreferrer">Bölüm 14 · 1:11:31</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=10300" target="_blank" rel="noopener noreferrer">Bölüm 14 · 2:51:40</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=9" target="_blank" rel="noopener noreferrer">Bölüm 15 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=4443" target="_blank" rel="noopener noreferrer">Bölüm 15 · 1:14:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=9442" target="_blank" rel="noopener noreferrer">Bölüm 15 · 2:37:22</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=30" target="_blank" rel="noopener noreferrer">Bölüm 16 · 00:30</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=7695" target="_blank" rel="noopener noreferrer">Bölüm 16 · 2:08:15</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=10" target="_blank" rel="noopener noreferrer">Bölüm 17 · 00:10</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8768" target="_blank" rel="noopener noreferrer">Bölüm 17 · 2:26:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=12240" target="_blank" rel="noopener noreferrer">Bölüm 17 · 3:24:00</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=16" target="_blank" rel="noopener noreferrer">Bölüm 18 · 00:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=237" target="_blank" rel="noopener noreferrer">Bölüm 18 · 03:57</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=263" target="_blank" rel="noopener noreferrer">Bölüm 18 · 04:23</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=436" target="_blank" rel="noopener noreferrer">Bölüm 18 · 07:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=676" target="_blank" rel="noopener noreferrer">Bölüm 18 · 11:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=6135" target="_blank" rel="noopener noreferrer">Bölüm 18 · 1:42:15</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=654" target="_blank" rel="noopener noreferrer">Bölüm 19 · 10:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/T7Qy_LDmNCg?t=98" target="_blank" rel="noopener noreferrer">Bölüm 20 · 01:38</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/T7Qy_LDmNCg?t=6465" target="_blank" rel="noopener noreferrer">Bölüm 20 · 1:47:45</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/T7Qy_LDmNCg?t=7258" target="_blank" rel="noopener noreferrer">Bölüm 20 · 2:00:58</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=5" target="_blank" rel="noopener noreferrer">Bölüm 21 · 00:05</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=3589" target="_blank" rel="noopener noreferrer">Bölüm 21 · 59:49</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=3690" target="_blank" rel="noopener noreferrer">Bölüm 21 · 1:01:30</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=4097" target="_blank" rel="noopener noreferrer">Bölüm 21 · 1:08:17</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=8334" target="_blank" rel="noopener noreferrer">Bölüm 21 · 2:18:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=3397" target="_blank" rel="noopener noreferrer">Bölüm 22 · 56:37</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=7734" target="_blank" rel="noopener noreferrer">Bölüm 22 · 2:08:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=9" target="_blank" rel="noopener noreferrer">Bölüm 23 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=279" target="_blank" rel="noopener noreferrer">Bölüm 23 · 04:39</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=3292" target="_blank" rel="noopener noreferrer">Bölüm 23 · 54:52</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=4391" target="_blank" rel="noopener noreferrer">Bölüm 23 · 1:13:11</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=4426" target="_blank" rel="noopener noreferrer">Bölüm 23 · 1:13:46</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=9" target="_blank" rel="noopener noreferrer">Bölüm 24 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=25" target="_blank" rel="noopener noreferrer">Bölüm 24 · 00:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=169" target="_blank" rel="noopener noreferrer">Bölüm 24 · 02:49</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=438" target="_blank" rel="noopener noreferrer">Bölüm 24 · 07:18</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=12400" target="_blank" rel="noopener noreferrer">Bölüm 24 · 3:26:40</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=9" target="_blank" rel="noopener noreferrer">Bölüm 25 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=42" target="_blank" rel="noopener noreferrer">Bölüm 25 · 00:42</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=88" target="_blank" rel="noopener noreferrer">Bölüm 25 · 01:28</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=121" target="_blank" rel="noopener noreferrer">Bölüm 25 · 02:01</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=202" target="_blank" rel="noopener noreferrer">Bölüm 25 · 03:22</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=4650" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:17:30</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=4715" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:18:35</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=6318" target="_blank" rel="noopener noreferrer">Bölüm 25 · 1:45:18</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=8181" target="_blank" rel="noopener noreferrer">Bölüm 25 · 2:16:21</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G4JhIDeKrcI?t=9" target="_blank" rel="noopener noreferrer">Bölüm 26 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G4JhIDeKrcI?t=42" target="_blank" rel="noopener noreferrer">Bölüm 26 · 00:42</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G4JhIDeKrcI?t=91" target="_blank" rel="noopener noreferrer">Bölüm 26 · 01:31</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G4JhIDeKrcI?t=4128" target="_blank" rel="noopener noreferrer">Bölüm 26 · 1:08:48</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=72" target="_blank" rel="noopener noreferrer">Bölüm 27 · 01:12</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=72" target="_blank" rel="noopener noreferrer">Bölüm 27 · 01:12</a> <span class="text-small text-muted">Can Sungur’a atfedilen · aynı altyazıda 2. söyleyiş</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=136" target="_blank" rel="noopener noreferrer">Bölüm 27 · 02:16</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=166" target="_blank" rel="noopener noreferrer">Bölüm 27 · 02:46</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=3959" target="_blank" rel="noopener noreferrer">Bölüm 27 · 1:05:59</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=7995" target="_blank" rel="noopener noreferrer">Bölüm 27 · 2:13:15</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=168" target="_blank" rel="noopener noreferrer">Bölüm 28 · 02:48</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=324" target="_blank" rel="noopener noreferrer">Bölüm 28 · 05:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=4174" target="_blank" rel="noopener noreferrer">Bölüm 28 · 1:09:34</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=4315" target="_blank" rel="noopener noreferrer">Bölüm 28 · 1:11:55</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=4381" target="_blank" rel="noopener noreferrer">Bölüm 28 · 1:13:01</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=12095" target="_blank" rel="noopener noreferrer">Bölüm 28 · 3:21:35</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/OK2ycKCOzjM?t=9" target="_blank" rel="noopener noreferrer">Bölüm 29 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=6725" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:52:05</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=10176" target="_blank" rel="noopener noreferrer">Bölüm 30 · 2:49:36</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=7659" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:07:39</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=7786" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:09:46</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=104" target="_blank" rel="noopener noreferrer">Bölüm 32 · 01:44</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=4203" target="_blank" rel="noopener noreferrer">Bölüm 32 · 1:10:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8425" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:20:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=9805" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:43:25</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=11180" target="_blank" rel="noopener noreferrer">Bölüm 32 · 3:06:20</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=12898" target="_blank" rel="noopener noreferrer">Bölüm 32 · 3:34:58</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li></ul>
+</div>
+<div id="record-phrase-3">
+<ul class="source-list"><li><a href="https://youtu.be/fF3S2lYoZoA?t=225" target="_blank" rel="noopener noreferrer">Bölüm 00 · 03:45</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/fF3S2lYoZoA?t=1188" target="_blank" rel="noopener noreferrer">Bölüm 00 · 19:48</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/FOcrqNZczsQ?t=32" target="_blank" rel="noopener noreferrer">Bölüm 01 · 00:32</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=496" target="_blank" rel="noopener noreferrer">Bölüm 02 · 08:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=588" target="_blank" rel="noopener noreferrer">Bölüm 02 · 09:48</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=3063" target="_blank" rel="noopener noreferrer">Bölüm 03 · 51:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=8755" target="_blank" rel="noopener noreferrer">Bölüm 03 · 2:25:55</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=363" target="_blank" rel="noopener noreferrer">Bölüm 04 · 06:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=8606" target="_blank" rel="noopener noreferrer">Bölüm 04 · 2:23:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=71" target="_blank" rel="noopener noreferrer">Bölüm 05 · 01:11</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=5977" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:39:37</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=6428" target="_blank" rel="noopener noreferrer">Bölüm 07 · 1:47:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=6912" target="_blank" rel="noopener noreferrer">Bölüm 07 · 1:55:12</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=7332" target="_blank" rel="noopener noreferrer">Bölüm 07 · 2:02:12</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=4950" target="_blank" rel="noopener noreferrer">Bölüm 10 · 1:22:30</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=58" target="_blank" rel="noopener noreferrer">Bölüm 11 · 00:58</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=372" target="_blank" rel="noopener noreferrer">Bölüm 18 · 06:12</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=2010" target="_blank" rel="noopener noreferrer">Bölüm 18 · 33:30</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=3297" target="_blank" rel="noopener noreferrer">Bölüm 18 · 54:57</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=2394" target="_blank" rel="noopener noreferrer">Bölüm 19 · 39:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=9518" target="_blank" rel="noopener noreferrer">Bölüm 24 · 2:38:38</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/OK2ycKCOzjM?t=10958" target="_blank" rel="noopener noreferrer">Bölüm 29 · 3:02:38</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=3731" target="_blank" rel="noopener noreferrer">Bölüm 30 · 1:02:11</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=201" target="_blank" rel="noopener noreferrer">Bölüm 31 · 03:21</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=9805" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:43:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li></ul>
+</div>
+<div id="record-phrase-4">
+<ul class="source-list"><li><a href="https://youtu.be/pe2xG7jzZwI?t=3701" target="_blank" rel="noopener noreferrer">Bölüm 02 · 1:01:41</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=848" target="_blank" rel="noopener noreferrer">Bölüm 03 · 14:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=6723" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:52:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=71" target="_blank" rel="noopener noreferrer">Bölüm 05 · 01:11</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=485" target="_blank" rel="noopener noreferrer">Bölüm 05 · 08:05</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=1820" target="_blank" rel="noopener noreferrer">Bölüm 07 · 30:20</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=136" target="_blank" rel="noopener noreferrer">Bölüm 11 · 02:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=2862" target="_blank" rel="noopener noreferrer">Bölüm 11 · 47:42</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=338" target="_blank" rel="noopener noreferrer">Bölüm 12 · 05:38</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=2888" target="_blank" rel="noopener noreferrer">Bölüm 13 · 48:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=548" target="_blank" rel="noopener noreferrer">Bölüm 14 · 09:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=6536" target="_blank" rel="noopener noreferrer">Bölüm 15 · 1:48:56</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=9613" target="_blank" rel="noopener noreferrer">Bölüm 16 · 2:40:13</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=4389" target="_blank" rel="noopener noreferrer">Bölüm 18 · 1:13:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=1637" target="_blank" rel="noopener noreferrer">Bölüm 19 · 27:17</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=2432" target="_blank" rel="noopener noreferrer">Bölüm 21 · 40:32</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=531" target="_blank" rel="noopener noreferrer">Bölüm 22 · 08:51</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=695" target="_blank" rel="noopener noreferrer">Bölüm 28 · 11:35</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/OK2ycKCOzjM?t=7425" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:03:45</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=71" target="_blank" rel="noopener noreferrer">Bölüm 30 · 01:11</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li></ul>
+</div>
+<div id="record-phrase-5">
+<ul class="source-list"><li><a href="https://youtu.be/pe2xG7jzZwI?t=456" target="_blank" rel="noopener noreferrer">Bölüm 02 · 07:36</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=9" target="_blank" rel="noopener noreferrer">Bölüm 03 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=266" target="_blank" rel="noopener noreferrer">Bölüm 04 · 04:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=25" target="_blank" rel="noopener noreferrer">Bölüm 10 · 00:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=16" target="_blank" rel="noopener noreferrer">Bölüm 11 · 00:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=3362" target="_blank" rel="noopener noreferrer">Bölüm 12 · 56:02</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=16" target="_blank" rel="noopener noreferrer">Bölüm 18 · 00:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=654" target="_blank" rel="noopener noreferrer">Bölüm 19 · 10:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=0" target="_blank" rel="noopener noreferrer">Bölüm 22 · 00:00</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=9" target="_blank" rel="noopener noreferrer">Bölüm 23 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=25" target="_blank" rel="noopener noreferrer">Bölüm 24 · 00:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/kc6ZSV5cwiw?t=9" target="_blank" rel="noopener noreferrer">Bölüm 25 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G4JhIDeKrcI?t=11872" target="_blank" rel="noopener noreferrer">Bölüm 26 · 3:17:52</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=324" target="_blank" rel="noopener noreferrer">Bölüm 28 · 05:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/OK2ycKCOzjM?t=9" target="_blank" rel="noopener noreferrer">Bölüm 29 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=9" target="_blank" rel="noopener noreferrer">Bölüm 30 · 00:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=10176" target="_blank" rel="noopener noreferrer">Bölüm 30 · 2:49:36</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8425" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:20:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li></ul>
+</div>
+<div id="record-phrase-6">
+<ul class="source-list"><li><a href="https://youtu.be/FOcrqNZczsQ?t=2372" target="_blank" rel="noopener noreferrer">Bölüm 01 · 39:32</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/FOcrqNZczsQ?t=2403" target="_blank" rel="noopener noreferrer">Bölüm 01 · 40:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/FOcrqNZczsQ?t=3324" target="_blank" rel="noopener noreferrer">Bölüm 01 · 55:24</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=1115" target="_blank" rel="noopener noreferrer">Bölüm 02 · 18:35</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=1393" target="_blank" rel="noopener noreferrer">Bölüm 02 · 23:13</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=1539" target="_blank" rel="noopener noreferrer">Bölüm 02 · 25:39</a> <span class="text-small text-muted">Oyuncu repliği</span></li>
+<li><a href="https://youtu.be/pe2xG7jzZwI?t=5619" target="_blank" rel="noopener noreferrer">Bölüm 02 · 1:33:39</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=3112" target="_blank" rel="noopener noreferrer">Bölüm 03 · 51:52</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=3744" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:02:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=4243" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:10:43</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=4603" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:16:43</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=4684" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:18:04</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=5184" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:26:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=5234" target="_blank" rel="noopener noreferrer">Bölüm 03 · 1:27:14</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=2972" target="_blank" rel="noopener noreferrer">Bölüm 04 · 49:32</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=3240" target="_blank" rel="noopener noreferrer">Bölüm 04 · 54:00</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=4055" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:07:35</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=4166" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:09:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=4324" target="_blank" rel="noopener noreferrer">Bölüm 04 · 1:12:04</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=924" target="_blank" rel="noopener noreferrer">Bölüm 05 · 15:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=2002" target="_blank" rel="noopener noreferrer">Bölüm 05 · 33:22</a> <span class="text-small text-muted">Oyuncu repliği</span></li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=5587" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:33:07</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=7089" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:58:09</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=7105" target="_blank" rel="noopener noreferrer">Bölüm 06 · 1:58:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=7819" target="_blank" rel="noopener noreferrer">Bölüm 06 · 2:10:19</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=6122" target="_blank" rel="noopener noreferrer">Bölüm 07 · 1:42:02</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8801" target="_blank" rel="noopener noreferrer">Bölüm 09 · 2:26:41</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=1808" target="_blank" rel="noopener noreferrer">Bölüm 10 · 30:08</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=5162" target="_blank" rel="noopener noreferrer">Bölüm 10 · 1:26:02</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=5574" target="_blank" rel="noopener noreferrer">Bölüm 10 · 1:32:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=1154" target="_blank" rel="noopener noreferrer">Bölüm 11 · 19:14</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=1176" target="_blank" rel="noopener noreferrer">Bölüm 11 · 19:36</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=2752" target="_blank" rel="noopener noreferrer">Bölüm 11 · 45:52</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=8423" target="_blank" rel="noopener noreferrer">Bölüm 13 · 2:20:23</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/m3Gk9mqkFCo?t=9745" target="_blank" rel="noopener noreferrer">Bölüm 14 · 2:42:25</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=90" target="_blank" rel="noopener noreferrer">Bölüm 15 · 01:30</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5473" target="_blank" rel="noopener noreferrer">Bölüm 15 · 1:31:13</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5584" target="_blank" rel="noopener noreferrer">Bölüm 15 · 1:33:04</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=3364" target="_blank" rel="noopener noreferrer">Bölüm 16 · 56:04</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=5142" target="_blank" rel="noopener noreferrer">Bölüm 17 · 1:25:42</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=6137" target="_blank" rel="noopener noreferrer">Bölüm 17 · 1:42:17</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=7215" target="_blank" rel="noopener noreferrer">Bölüm 17 · 2:00:15</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=7453" target="_blank" rel="noopener noreferrer">Bölüm 17 · 2:04:13</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=1433" target="_blank" rel="noopener noreferrer">Bölüm 18 · 23:53</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=3777" target="_blank" rel="noopener noreferrer">Bölüm 18 · 1:02:57</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=6483" target="_blank" rel="noopener noreferrer">Bölüm 18 · 1:48:03</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/mUVn8bBfkbY?t=8191" target="_blank" rel="noopener noreferrer">Bölüm 18 · 2:16:31</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=2219" target="_blank" rel="noopener noreferrer">Bölüm 19 · 36:59</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=2270" target="_blank" rel="noopener noreferrer">Bölüm 21 · 37:50</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=3700" target="_blank" rel="noopener noreferrer">Bölüm 22 · 1:01:40</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=6478" target="_blank" rel="noopener noreferrer">Bölüm 22 · 1:47:58</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=7351" target="_blank" rel="noopener noreferrer">Bölüm 22 · 2:02:31</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=7797" target="_blank" rel="noopener noreferrer">Bölüm 22 · 2:09:57</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=8004" target="_blank" rel="noopener noreferrer">Bölüm 22 · 2:13:24</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=4467" target="_blank" rel="noopener noreferrer">Bölüm 24 · 1:14:27</a> <span class="text-small text-muted">Oyuncu repliği</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=8868" target="_blank" rel="noopener noreferrer">Bölüm 24 · 2:27:48</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=9421" target="_blank" rel="noopener noreferrer">Bölüm 24 · 2:37:01</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=10156" target="_blank" rel="noopener noreferrer">Bölüm 27 · 2:49:16</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/OK2ycKCOzjM?t=8595" target="_blank" rel="noopener noreferrer">Bölüm 29 · 2:23:15</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=1966" target="_blank" rel="noopener noreferrer">Bölüm 30 · 32:46</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=3909" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:05:09</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=6338" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:45:38</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=6986" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:56:26</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=7035" target="_blank" rel="noopener noreferrer">Bölüm 31 · 1:57:15</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=8410" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:20:10</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=9329" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:35:29</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=10574" target="_blank" rel="noopener noreferrer">Bölüm 31 · 2:56:14</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=838" target="_blank" rel="noopener noreferrer">Bölüm 32 · 13:58</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=905" target="_blank" rel="noopener noreferrer">Bölüm 32 · 15:05</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=2997" target="_blank" rel="noopener noreferrer">Bölüm 32 · 49:57</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=3014" target="_blank" rel="noopener noreferrer">Bölüm 32 · 50:14</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8034" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:13:54</a> <span class="text-small text-muted">Can Sungur’a atfedilen</span></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8066" target="_blank" rel="noopener noreferrer">Bölüm 32 · 2:14:26</a> <span class="text-small text-muted">Konuşmacı belirsiz</span></li></ul>
+</div>
+<div id="record-damage-1">
+<p class="text-small scope-note">Hayvan biçiminde alınan hasar, düşme hasarı ve dost ateşi de kayıtlara dahil.</p>
+ <ul class="source-list">
+ <li><a href="https://youtu.be/xBaIp051Sho?t=4194" target="_blank" rel="noopener">03 · 1:09:54</a> · Alınan 28</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=6451" target="_blank" rel="noopener">03 · 1:47:31</a> · Verilen 27</li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=3272" target="_blank" rel="noopener">04 · 54:32</a> · Alınan 24</li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=3993" target="_blank" rel="noopener">04 · 1:06:33</a> · Verilen 6</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=1130" target="_blank" rel="noopener">05 · 18:50</a> · Alınan 9</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=2159" target="_blank" rel="noopener">05 · 35:59</a> · Verilen 11</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=8664" target="_blank" rel="noopener">05 · 2:24:24</a> · Alınan 18</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7854" target="_blank" rel="noopener">09 · 2:10:54</a> · Alınan 14</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8707" target="_blank" rel="noopener">09 · 2:25:07</a> · Verilen 25</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=2966" target="_blank" rel="noopener">10 · 49:26</a> · Alınan 16</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=4004" target="_blank" rel="noopener">10 · 1:06:44</a> · Alınan 4</li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=6320" target="_blank" rel="noopener">13 · 1:45:20</a> · Alınan 9</li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5183" target="_blank" rel="noopener">15 · 1:26:23</a> · Alınan 46</li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=2917" target="_blank" rel="noopener">16 · 48:37</a> · Alınan 4</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=4990" target="_blank" rel="noopener">17 · 1:23:10</a> · Verilen 14</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=7215" target="_blank" rel="noopener">17 · 2:00:15</a> · Alınan 26</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=7250" target="_blank" rel="noopener">17 · 2:00:50</a> · Verilen 11</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=7865" target="_blank" rel="noopener">17 · 2:11:05</a> · Alınan 6</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8030" target="_blank" rel="noopener">17 · 2:13:50</a> · Verilen 13</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8129" target="_blank" rel="noopener">17 · 2:15:29</a> · Alınan 6</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8360" target="_blank" rel="noopener">17 · 2:19:20</a> · Alınan 12</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8451" target="_blank" rel="noopener">17 · 2:20:51</a> · Verilen 9</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8562" target="_blank" rel="noopener">17 · 2:22:42</a> · Alınan 12</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=8630" target="_blank" rel="noopener">17 · 2:23:50</a> · Verilen 15</li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=4228" target="_blank" rel="noopener">23 · 1:10:28</a> · Alınan 5</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=3112" target="_blank" rel="noopener">24 · 51:52</a> · Alınan 10</li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=5689" target="_blank" rel="noopener">30 · 1:34:49</a> · Alınan 43</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=8997" target="_blank" rel="noopener">31 · 2:29:57</a> · Verilen 41</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=10734" target="_blank" rel="noopener">31 · 2:58:54</a> · Verilen 49</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=5497" target="_blank" rel="noopener">32 · 1:31:37</a> · Alınan 45</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=7378" target="_blank" rel="noopener">32 · 2:02:58</a> · Verilen 32</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8114" target="_blank" rel="noopener">32 · 2:15:14</a> · Alınan 26</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8825" target="_blank" rel="noopener">32 · 2:27:05</a> · Alınan 30</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8874" target="_blank" rel="noopener">32 · 2:27:54</a> · Alınan 35</li>
+ </ul>
+</div>
+<div id="record-damage-2">
+<p class="text-small scope-note">Hayvan biçiminde alınan hasar, düşme hasarı ve dost ateşi de kayıtlara dahil.</p>
+ <ul class="source-list">
+ <li><a href="https://youtu.be/xBaIp051Sho?t=6418" target="_blank" rel="noopener">03 · 1:46:58</a> · Verilen 8</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=1130" target="_blank" rel="noopener">05 · 18:50</a> · Verilen 9</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=2159" target="_blank" rel="noopener">05 · 35:59</a> · Alınan 11</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=8664" target="_blank" rel="noopener">05 · 2:24:24</a> · Alınan 18</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=2574" target="_blank" rel="noopener">07 · 42:54</a> · Verilen 15</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=2668" target="_blank" rel="noopener">07 · 44:28</a> · Alınan 16</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=3282" target="_blank" rel="noopener">07 · 54:42</a> · Alınan 7</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=3558" target="_blank" rel="noopener">07 · 59:18</a> · Alınan 21</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7082" target="_blank" rel="noopener">09 · 1:58:02</a> · Alınan 12</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7517" target="_blank" rel="noopener">09 · 2:05:17</a> · Verilen 14</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7885" target="_blank" rel="noopener">09 · 2:11:25</a> · Alınan 4</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8487" target="_blank" rel="noopener">09 · 2:21:27</a> · Verilen 17</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=4616" target="_blank" rel="noopener">10 · 1:16:56</a> · Verilen 11</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=5066" target="_blank" rel="noopener">10 · 1:24:26</a> · Alınan 32</li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=4659" target="_blank" rel="noopener">13 · 1:17:39</a> · Alınan 17</li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5183" target="_blank" rel="noopener">15 · 1:26:23</a> · Alınan 46</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=6734" target="_blank" rel="noopener">17 · 1:52:14</a> · Verilen 7</li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=2673" target="_blank" rel="noopener">22 · 44:33</a> · Alınan 11</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=5239" target="_blank" rel="noopener">24 · 1:27:19</a> · Alınan 4</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=8493" target="_blank" rel="noopener">24 · 2:21:33</a> · Alınan 32</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=7994" target="_blank" rel="noopener">31 · 2:13:14</a> · Alınan 3</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=10151" target="_blank" rel="noopener">31 · 2:49:11</a> · Alınan 22</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=889" target="_blank" rel="noopener">32 · 14:49</a> · Alınan 14</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=4034" target="_blank" rel="noopener">32 · 1:07:14</a> · Alınan 7</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=6303" target="_blank" rel="noopener">32 · 1:45:03</a> · Verilen 22</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=6758" target="_blank" rel="noopener">32 · 1:52:38</a> · Alınan 11</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8179" target="_blank" rel="noopener">32 · 2:16:19</a> · Alınan 16</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=10128" target="_blank" rel="noopener">32 · 2:48:48</a> · Verilen 44</li>
+ </ul>
+</div>
+<div id="record-damage-3">
+<p class="text-small scope-note">Hayvan biçiminde alınan hasar, düşme hasarı ve dost ateşi de kayıtlara dahil.</p>
+ <ul class="source-list">
+ <li><a href="https://youtu.be/xBaIp051Sho?t=5746" target="_blank" rel="noopener">03 · 1:35:46</a> · Alınan 24</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=2462" target="_blank" rel="noopener">07 · 41:02</a> · Alınan 17</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=3558" target="_blank" rel="noopener">07 · 59:18</a> · Verilen 21</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=3558" target="_blank" rel="noopener">07 · 59:18</a> · Verilen 21</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7127" target="_blank" rel="noopener">09 · 1:58:47</a> · Alınan 10</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7181" target="_blank" rel="noopener">09 · 1:59:41</a> · Verilen 9</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8094" target="_blank" rel="noopener">09 · 2:14:54</a> · Alınan 7</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8131" target="_blank" rel="noopener">09 · 2:15:31</a> · Alınan 7</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=1407" target="_blank" rel="noopener">10 · 23:27</a> · Verilen 6</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=1683" target="_blank" rel="noopener">10 · 28:03</a> · Alınan 16</li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5183" target="_blank" rel="noopener">15 · 1:26:23</a> · Alınan 23</li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=3278" target="_blank" rel="noopener">16 · 54:38</a> · Alınan 12</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=6059" target="_blank" rel="noopener">17 · 1:40:59</a> · Verilen 7</li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=7842" target="_blank" rel="noopener">21 · 2:10:42</a> · Alınan 22</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=6206" target="_blank" rel="noopener">31 · 1:43:26</a> · Verilen 6</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=10834" target="_blank" rel="noopener">31 · 3:00:34</a> · Alınan 18</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=11227" target="_blank" rel="noopener">31 · 3:07:07</a> · Alınan 60</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=3219" target="_blank" rel="noopener">32 · 53:39</a> · Verilen 44</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=4437" target="_blank" rel="noopener">32 · 1:13:57</a> · Alınan 45</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=11114" target="_blank" rel="noopener">32 · 3:05:14</a> · Verilen 16</li>
+ </ul>
+</div>
+<div id="record-damage-4">
+<p class="text-small scope-note">Hayvan biçiminde alınan hasar, düşme hasarı ve dost ateşi de kayıtlara dahil.</p>
+ <ul class="source-list">
+ <li><a href="https://youtu.be/pe2xG7jzZwI?t=4328" target="_blank" rel="noopener">02 · 1:12:08</a> · Alınan 21</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=515" target="_blank" rel="noopener">03 · 08:35</a> · Verilen 14</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=5345" target="_blank" rel="noopener">03 · 1:29:05</a> · Alınan 23</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=6660" target="_blank" rel="noopener">03 · 1:51:00</a> · Verilen 17</li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=7280" target="_blank" rel="noopener">06 · 2:01:20</a> · Alınan 16</li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=7423" target="_blank" rel="noopener">06 · 2:03:43</a> · Verilen 13</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=6387" target="_blank" rel="noopener">09 · 1:46:27</a> · Verilen 16</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=6653" target="_blank" rel="noopener">09 · 1:50:53</a> · Verilen 12</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7483" target="_blank" rel="noopener">09 · 2:04:43</a> · Verilen 20</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8463" target="_blank" rel="noopener">09 · 2:21:03</a> · Verilen 20</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=968" target="_blank" rel="noopener">10 · 16:08</a> · Verilen 17</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=6540" target="_blank" rel="noopener">10 · 1:49:00</a> · Verilen 56</li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=1205" target="_blank" rel="noopener">11 · 20:05</a> · Alınan 18</li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=4226" target="_blank" rel="noopener">13 · 1:10:26</a> · Verilen 36</li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=6340" target="_blank" rel="noopener">15 · 1:45:40</a> · Verilen 24</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=5531" target="_blank" rel="noopener">17 · 1:32:11</a> · Verilen 11</li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=1405" target="_blank" rel="noopener">19 · 23:25</a> · Verilen 36</li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=1831" target="_blank" rel="noopener">19 · 30:31</a> · Verilen 32</li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=6614" target="_blank" rel="noopener">21 · 1:50:14</a> · Verilen 23</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=6353" target="_blank" rel="noopener">24 · 1:45:53</a> · Verilen 15</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=8851" target="_blank" rel="noopener">24 · 2:27:31</a> · Alınan 11</li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=2859" target="_blank" rel="noopener">27 · 47:39</a> · Alınan 1</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=5463" target="_blank" rel="noopener">31 · 1:31:03</a> · Alınan 15</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=6806" target="_blank" rel="noopener">31 · 1:53:26</a> · Verilen 40</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=7994" target="_blank" rel="noopener">31 · 2:13:14</a> · Verilen 3</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=9266" target="_blank" rel="noopener">31 · 2:34:26</a> · Alınan 21</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=3282" target="_blank" rel="noopener">32 · 54:42</a> · Alınan 2</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=4598" target="_blank" rel="noopener">32 · 1:16:38</a> · Verilen 8</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=10634" target="_blank" rel="noopener">32 · 2:57:14</a> · Verilen 14</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=10714" target="_blank" rel="noopener">32 · 2:58:34</a> · Alınan 15</li>
+ </ul>
+</div>
+<div id="record-metric-1">
+<p class="text-small scope-note">Akmer’in Rage’i her yeni kullanışı bir kez sayılır. Sürmekte olan Rage ve geri alınan denemeler sayıya eklenmez.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/FOcrqNZczsQ?t=3679" target="_blank" rel="noopener">01 · 1:01:19</a> · Adnan’la güverte kavgası</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=5652" target="_blank" rel="noopener">03 · 1:34:12</a> · Önceki Rage bittikten sonra</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=6371" target="_blank" rel="noopener">03 · 1:46:11</a> · Dev timsaha karşı son Rage</li>
+<li><a href="https://youtu.be/EhCOWauo4Ic?t=3385" target="_blank" rel="noopener">04 · 56:25</a> · Ormanda Kalender’i koruma</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=1020" target="_blank" rel="noopener">05 · 17:00</a> · Kalender’le düello</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=2274" target="_blank" rel="noopener">05 · 37:54</a> · Düelloda yeniden Rage’e giriş</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=7318" target="_blank" rel="noopener">05 · 2:01:58</a> · Baltayı çekmek için kuvvet kontrolü</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=618" target="_blank" rel="noopener">07 · 10:18</a> · Mermeri baltayla dövme</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=2462" target="_blank" rel="noopener">07 · 41:02</a> · Köpo karşılaşması</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=5666" target="_blank" rel="noopener">07 · 1:34:26</a> · Fener balığının önünde Köpo’yu itme</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=6734" target="_blank" rel="noopener">09 · 1:52:14</a> · Pusu sırasında</li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=4761" target="_blank" rel="noopener">13 · 1:19:21</a> · Büyücüye ilerlerken</li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=8549" target="_blank" rel="noopener">16 · 2:22:29</a> · Kemik baltası ve atalar</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=6734" target="_blank" rel="noopener">17 · 1:52:14</a> · Kavurhan düellosuna müdahale</li>
+<li><a href="https://youtu.be/T7Qy_LDmNCg?t=1042" target="_blank" rel="noopener">20 · 17:22</a> · Kalender’in kılıcını çekme</li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=2561" target="_blank" rel="noopener">22 · 42:41</a> · Hapishanede kapıya karşı</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=11514" target="_blank" rel="noopener">24 · 3:11:54</a> · Teyzeler dövüş dışında çağrılır</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=6854" target="_blank" rel="noopener">31 · 1:54:14</a> · Çatıda ataları anma</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=2818" target="_blank" rel="noopener">32 · 46:58</a> · Taş golem karşısında yeniden açılış</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=6207" target="_blank" rel="noopener">32 · 1:43:27</a> · Red ile ilk Rage</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=9901" target="_blank" rel="noopener">32 · 2:45:01</a> · Sancar’ın karşısında kırmızı Rage</li></ul>
+</div>
+<div id="record-metric-2">
+<p class="text-small scope-note">İto’nun Sneak Attack ile ek hasar verdiği isabetler sayılır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/xBaIp051Sho?t=6626" target="_blank" rel="noopener">03 · 1:50:26</a> · Timsaha gelen son darbe</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=3424" target="_blank" rel="noopener">10 · 57:04</a> · Kalender’in yakınındaki rakibe</li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=4352" target="_blank" rel="noopener">13 · 1:12:32</a> · Komutana atılan hançer</li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=6582" target="_blank" rel="noopener">21 · 1:49:42</a> · Kısa kılıç hasarına ek zar</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=6338" target="_blank" rel="noopener">24 · 1:45:38</a> · Kilerde kısa kılıç</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=6789" target="_blank" rel="noopener">31 · 1:53:09</a> · Kartaldaki hedefe uzaktan atış</li></ul>
+</div>
+<div id="record-metric-3">
+<p class="text-small scope-note">Kalender’in Divine Smite ve diğer Smite türleriyle hasar verdiği vuruşlar sayılır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/pe2xG7jzZwI?t=4733" target="_blank" rel="noopener">02 · 1:18:53</a> · Pıyan karşısında</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=6451" target="_blank" rel="noopener">03 · 1:47:31</a> · Dev timsaha</li>
+<li><a href="https://youtu.be/bT67ldIGpT4?t=1130" target="_blank" rel="noopener">05 · 18:50</a> · Akmer’le düelloda</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=8663" target="_blank" rel="noopener">09 · 2:24:23</a> · Pastırman diye bağırarak</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=3172" target="_blank" rel="noopener">10 · 52:52</a> · İlk rakibe</li>
+<li><a href="https://youtu.be/RbQ8GMrovrE?t=4004" target="_blank" rel="noopener">10 · 1:06:44</a> · İkinci okçuya</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=4896" target="_blank" rel="noopener">17 · 1:21:36</a> · Kavurhan’a Divine Smite</li>
+<li><a href="https://youtu.be/QYr8xdPXVjs?t=7021" target="_blank" rel="noopener">17 · 1:57:01</a> · Kavurhan’a gürültülü Smite</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=8997" target="_blank" rel="noopener">31 · 2:29:57</a> · Wyvern’e iki Divine Smite · ×2</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=3755" target="_blank" rel="noopener">32 · 1:02:35</a> · Taş goleme Divine Smite</li></ul>
+</div>
+<div id="record-metric-4">
+<p class="text-small scope-note">Rori’nin Wild Shape ile büründüğü her farklı hayvan biçimi bir kez sayılır. Ritüeldeki cehennem kaplanı biçimi ayrı tutulur.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/FOcrqNZczsQ?t=304" target="_blank" rel="noopener">01 · 05:04</a> · Fare/sıçan</li>
+<li><a href="https://youtu.be/xBaIp051Sho?t=5103" target="_blank" rel="noopener">03 · 1:25:03</a> · Timsah</li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=1454" target="_blank" rel="noopener">06 · 24:14</a> · Dev kurbağa</li>
+<li><a href="https://youtu.be/PehA_a3bxcI?t=3802" target="_blank" rel="noopener">06 · 1:03:22</a> · Dev örümcek</li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=2910" target="_blank" rel="noopener">07 · 48:30</a> · Dev kertenkele</li>
+<li><a href="https://youtu.be/fNTrInKTCjk?t=7186" target="_blank" rel="noopener">09 · 1:59:46</a> · Kaplan</li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=561" target="_blank" rel="noopener">12 · 09:21</a> · Yılan</li>
+<li><a href="https://youtu.be/wre8CxopGgk?t=8076" target="_blank" rel="noopener">12 · 2:14:36</a> · Ördek</li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=3628" target="_blank" rel="noopener">15 · 1:00:28</a> · Ayı</li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=2255" target="_blank" rel="noopener">21 · 37:35</a> · Çekirge</li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=7812" target="_blank" rel="noopener">22 · 2:10:12</a> · Savaş atı</li>
+<li><a href="https://youtu.be/3n6a4K0axHs?t=10541" target="_blank" rel="noopener">27 · 2:55:41</a> · Papağan</li>
+<li><a href="https://youtu.be/9ouYgXH-kms?t=7692" target="_blank" rel="noopener">31 · 2:08:12</a> · Goril (Haram Bey)</li></ul>
+    <ul class="source-list"><li><a href="https://youtu.be/Eu8PWuid0JY?t=741" target="_blank" rel="noopener">32 · 12:21</a> · Cehennem kaplanı · Ritüel biçimi</li></ul>
+</div>
+<div id="record-metric-5">
+<p class="text-small scope-note">Kalender’in soyunduğu, soyunduğunu söylediği ya da soyunmaya çalıştığı her sahne bir kez sayılır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/xBaIp051Sho?t=1837" target="_blank" rel="noopener">03 · 30:37</a> · Donla nöbet</li>
+<li><a href="https://youtu.be/KPAVC5_R3ps?t=8009" target="_blank" rel="noopener">08 · 2:13:29</a> · Yüzük testi öncesi</li>
+<li><a href="https://youtu.be/Z8Gh_yxUiSg?t=7520" target="_blank" rel="noopener">11 · 2:05:20</a> · Mor donla ayin</li>
+<li><a href="https://youtu.be/qe1x4FviFPg?t=8182" target="_blank" rel="noopener">13 · 2:16:22</a> · Meydan gösterisi</li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=1930" target="_blank" rel="noopener">16 · 32:10</a> · Masada soyunma girişimi</li>
+<li><a href="https://youtu.be/T7Qy_LDmNCg?t=4366" target="_blank" rel="noopener">20 · 1:12:46</a> · Çöl sıcağı</li></ul>
+</div>
+<div id="record-metric-6">
+<p class="text-small scope-note">Kalender’in bilincini kaybettiği veya canının sıfıra düştüğü her olay bir kez sayılır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/xBaIp051Sho?t=4194" target="_blank" rel="noopener">03 · 1:09:54</a> · Dev timsah</li>
+<li><a href="https://youtu.be/KPAVC5_R3ps?t=8102" target="_blank" rel="noopener">08 · 2:15:02</a> · Yüzük deneyi</li>
+<li><a href="https://youtu.be/yDyhmosOGOo?t=5424" target="_blank" rel="noopener">15 · 1:30:24</a> · Lonca patlaması</li>
+<li><a href="https://youtu.be/KPyRjxzUq7A?t=6392" target="_blank" rel="noopener">16 · 1:46:32</a> · Subira’yla konuşma</li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=4693" target="_blank" rel="noopener">19 · 1:18:13</a> · Yüzüstü çamura</li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=3075" target="_blank" rel="noopener">22 · 51:15</a> · Doktorun şişesi</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=5497" target="_blank" rel="noopener">32 · 1:31:37</a> · Devran’ın kritik oku</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8130" target="_blank" rel="noopener">32 · 2:15:30</a> · Devran yeniden düşürür</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8890" target="_blank" rel="noopener">32 · 2:28:10</a> · Sancar’ın ikinci saldırısından sonra</li></ul>
+    <p class="scope-note">22. bölümdeki iki numara bu sayıya dahil değil.</p><ul class="source-list"><li><a href="https://youtu.be/9TSpZMmZdPA?t=1628" target="_blank" rel="noopener">22 · 27:08</a> · Bayılma numarası</li>
+<li><a href="https://youtu.be/9TSpZMmZdPA?t=6852" target="_blank" rel="noopener">22 · 1:54:12</a> · Rori’nin büyüsüyle ölü taklidi</li></ul>
+</div>
+<div id="record-metric-7">
+<p class="text-small scope-note">Ekip 24. bölümde dört farklı yemek temalı tehditle karşılaşır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/8O-tgsydDVU?t=2918" target="_blank" rel="noopener">24 · 48:38</a> · Peşinize düşen kızgın yağ</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=3208" target="_blank" rel="noopener">24 · 53:28</a> · İçine çeken tahin küpleri</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=4670" target="_blank" rel="noopener">24 · 1:17:50</a> · Tavandaki pekmez küpleri</li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=8704" target="_blank" rel="noopener">24 · 2:25:04</a> · Kendini tanıtan Gavurdağı Golemi</li></ul>
+</div>
+<div id="record-metric-8">
+<p class="text-small scope-note">Oyuncuların ve oyun yöneticisinin açıkladığı d20 sonuçları sayılır. Aynı kontrolde iki zar sonucu açıklanırsa ikisi de sayılır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/PehA_a3bxcI?t=5471" target="_blank" rel="noopener">06 · 1:31:11</a></li>
+<li><a href="https://youtu.be/Vilb78_FP-g?t=5942" target="_blank" rel="noopener">07 · 1:39:02</a></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=1916" target="_blank" rel="noopener">24 · 31:56</a></li>
+<li><a href="https://youtu.be/8O-tgsydDVU?t=8574" target="_blank" rel="noopener">24 · 2:22:54</a></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=5671" target="_blank" rel="noopener">30 · 1:34:31</a></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=7329" target="_blank" rel="noopener">32 · 2:02:09</a></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8066" target="_blank" rel="noopener">32 · 2:14:26</a> · Avantajlı bir kontrolde iki zar da 1 geldi · ×2</li></ul>
+</div>
+<div id="record-metric-9">
+<p class="text-small scope-note">Oyuncuların ve oyun yöneticisinin açıkladığı d20 sonuçları sayılır. Yalnızca zarın üzerinde gelen sayı dikkate alınır.</p>
+    <ul class="source-list"><li><a href="https://youtu.be/xBaIp051Sho?t=5151" target="_blank" rel="noopener">03 · 1:25:51</a></li>
+<li><a href="https://youtu.be/dm5Tht7edAI?t=2198" target="_blank" rel="noopener">19 · 36:38</a></li>
+<li><a href="https://youtu.be/T7Qy_LDmNCg?t=2283" target="_blank" rel="noopener">20 · 38:03</a></li>
+<li><a href="https://youtu.be/G7jQhN14s4Y?t=1219" target="_blank" rel="noopener">21 · 20:19</a></li>
+<li><a href="https://youtu.be/BKwcWH9xoXo?t=4163" target="_blank" rel="noopener">23 · 1:09:23</a></li>
+<li><a href="https://youtu.be/G4JhIDeKrcI?t=1263" target="_blank" rel="noopener">26 · 21:03</a></li>
+<li><a href="https://youtu.be/RNmLsNOVUks?t=7735" target="_blank" rel="noopener">28 · 2:08:55</a></li>
+<li><a href="https://youtu.be/_2FpfK_OK8c?t=5671" target="_blank" rel="noopener">30 · 1:34:31</a></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=1276" target="_blank" rel="noopener">32 · 21:16</a> · İto doğal 20 atar, taş golem hasar almaz.</li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=3984" target="_blank" rel="noopener">32 · 1:06:24</a></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=5463" target="_blank" rel="noopener">32 · 1:31:03</a></li>
+<li><a href="https://youtu.be/Eu8PWuid0JY?t=8857" target="_blank" rel="noopener">32 · 2:27:37</a></li></ul>
+</div>
+  </div>
+  <script src="vendor/cytoscape/cytoscape.min.js" defer></script>
+  <script src="relationships-data.js" defer></script>
+  <script src="relationships.js" defer></script>
+  <script>
+    (() => {
+      const archive = document.getElementById("record-archive");
+      const panel = document.getElementById("kayit-paneli");
+      const title = document.getElementById("kayit-paneli-baslik");
+      const body = document.getElementById("kayit-paneli-icerik");
+      const close = panel.querySelector(".sheet-close");
+      const back = panel.querySelector(".sheet-back");
+      let activeTrigger;
+      let previousRecord;
+      let pressedBackdrop = false;
+
+      document.addEventListener("click", event => {
+        const trigger = event.target.closest("[data-record]");
+        if (!trigger || panel.hasAttribute("data-closing")) return;
+        const record = document.getElementById(`record-${trigger.dataset.record}`);
+        if (!record) return;
+
+        if (panel.open) {
+          if (!body.contains(trigger) || previousRecord) return;
+          previousRecord = {record: body.firstElementChild, title: title.textContent, trigger, scrollTop: body.scrollTop};
+          archive.append(previousRecord.record);
+          back.hidden = false;
+        } else {
+          activeTrigger = archive.contains(trigger) ? document.getElementById("relationship-open-records") : trigger;
+        }
+        title.textContent = trigger.dataset.recordTitle;
+        body.append(record);
+        if (panel.open) back.focus();
+        else panel.showModal();
+        body.scrollTop = 0;
+      });
+
+      back.addEventListener("click", () => {
+        if (!previousRecord || panel.hasAttribute("data-closing")) return;
+        const {record, title: previousTitle, trigger, scrollTop} = previousRecord;
+        archive.append(body.firstElementChild);
+        body.append(record);
+        title.textContent = previousTitle;
+        back.hidden = true;
+        previousRecord = undefined;
+        body.scrollTop = scrollTop;
+        trigger.focus({preventScroll: true});
+      });
+
+      async function dismissPanel() {
+        if (!panel.open || panel.hasAttribute("data-closing")) return;
+
+        panel.setAttribute("data-closing", "");
+        const animations = panel.getAnimations?.() ?? [];
+        await Promise.allSettled(animations.map(animation => animation.finished));
+        if (panel.open && panel.hasAttribute("data-closing")) panel.close();
+      }
+
+      close.addEventListener("click", dismissPanel);
+      panel.addEventListener("cancel", event => {
+        if (!event.cancelable) return;
+        event.preventDefault();
+        dismissPanel();
+      });
+      panel.addEventListener("pointerdown", event => {
+        pressedBackdrop = event.target === panel;
+      });
+      panel.addEventListener("click", event => {
+        if (pressedBackdrop && event.target === panel) dismissPanel();
+        pressedBackdrop = false;
+      });
+      panel.addEventListener("close", () => {
+        if (panel.open) return;
+        panel.removeAttribute("data-closing");
+        pressedBackdrop = false;
+        if (body.firstElementChild) archive.append(body.firstElementChild);
+        previousRecord = undefined;
+        back.hidden = true;
+        activeTrigger?.focus({preventScroll: true});
+      });
+
+      const food = document.getElementById("ejder-food");
+      const filters = [...food.querySelectorAll("[data-food-filter]")];
+      const categories = [...food.querySelectorAll("[data-food-category]")].map(button => {
+        const record = document.getElementById(`record-${button.dataset.foodCategory}`);
+        return {button, record, count: button.querySelector("[data-category-count]")};
+      });
+      const items = categories.flatMap(({record}) => [...record.querySelectorAll("[data-food-item]")]);
+      const records = categories.flatMap(({record}) => [...record.querySelectorAll("[data-consumption]")]);
+      const related = categories.flatMap(({record}) => [...record.querySelectorAll("[data-related-source]")]);
+      const unnamed = categories.flatMap(({record}) => [...record.querySelectorAll("[data-unnamed]")]);
+      const status = document.getElementById("ejder-food-count");
+      const ring = food.querySelector(".food-ring");
+      const total = food.querySelector("[data-food-total]");
+      const settingCounts = [...food.querySelectorAll("[data-food-setting]")];
+      const format = new Intl.NumberFormat("tr-TR");
+
+      function applyFoodFilter(setting) {
+        const showAll = setting === "all";
+        filters.forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.foodFilter === setting));
+        });
+        for (const record of records) record.hidden = !showAll && record.dataset.consumption !== setting;
+        for (const source of related) source.hidden = !showAll && source.dataset.relatedSource !== setting;
+        for (const record of unnamed) record.hidden = !showAll && record.dataset.unnamed !== setting;
+        for (const item of items) item.hidden = !item.querySelector("[data-consumption]:not([hidden])");
+
+        for (const {button, record, count} of categories) {
+          if (button.dataset.foodCategory === "food-review") {
+            button.hidden = !showAll;
+            continue;
+          }
+          const entries = record.querySelectorAll("[data-food-item]:not([hidden]), [data-unnamed]:not([hidden])");
+          button.hidden = entries.length === 0;
+          count.textContent = format.format(entries.length);
+          button.querySelector(".category-rail").style.setProperty("--fill", `${Math.min(entries.length, 40) / 40 * 100}%`);
+        }
+
+        const names = items.filter(item => !item.hidden).length;
+        const visibleRecords = records.filter(record => !record.hidden);
+        const consumed = visibleRecords.length;
+        const inStory = visibleRecords.filter(record => record.dataset.consumption === "in_story").length;
+        const counts = {in_story: inStory, at_table: consumed - inStory};
+        total.textContent = format.format(consumed);
+        ring.style.setProperty("--story-share", `${consumed ? inStory / consumed * 100 : 0}%`);
+        ring.classList.toggle("is-empty", consumed === 0);
+        for (const label of settingCounts) {
+          label.textContent = format.format(counts[label.dataset.foodSetting]);
+        }
+        const unnamedCount = unnamed.filter(record => !record.hidden).length;
+        const parts = [`${format.format(names)} çeşit`, `${format.format(consumed)} kayıt`];
+        if (unnamedCount) parts.push(`ayrıca ${format.format(unnamedCount)} adı belirtilmemiş kayıt`);
+        status.textContent = parts.join(" · ");
+      }
+
+      for (const button of filters) {
+        button.addEventListener("click", () => applyFoodFilter(button.dataset.foodFilter));
+      }
+      applyFoodFilter("all");
+    })();
+  </script>
+</body>
+</html>
